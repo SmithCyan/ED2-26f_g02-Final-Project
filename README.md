@@ -286,3 +286,5 @@ The Canvas environment drawings have been exported into PNG textures using the t
 - `tests/smoke.gd`: integration checks covering story collection, civilian safety, combat, room transitions, pistol/ammo, drone combat and alarm, hunter robotaxi, gate conditions, saves and restart.
 
 Run the checks with: `godot --headless --path . --script tests/smoke.gd --quit-after 1200` (use `--quit-after 3000` for `level2_smoke.gd` and `meta_smoke.gd`, and `6000` for `level3_smoke.gd`, `level4_smoke.gd` and `gameplay_smoke.gd`). The tests put your progress file and leaderboard back when they finish; if a run stops early, the next run restores them first. `meta_smoke.gd` needs `python3` for its online-board part and skips that part, with a note, without it.
+
+Link to Youtube Video: https://youtu.be/rE3hWI-hwQA
