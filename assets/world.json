@@ -1,0 +1,545 @@
+{
+  "places": {
+    "street": {
+      "id": "street",
+      "name": "the street",
+      "indoors": false,
+      "width": 3600,
+      "platforms": [
+        {
+          "x": 520,
+          "y": 318,
+          "width": 130,
+          "kind": "shelter"
+        },
+        {
+          "x": 1460,
+          "y": 352,
+          "width": 120,
+          "kind": "wreck"
+        },
+        {
+          "x": 1640,
+          "y": 344,
+          "width": 90,
+          "kind": "dumpster"
+        },
+        {
+          "x": 2380,
+          "y": 330,
+          "width": 110,
+          "kind": "crates"
+        },
+        {
+          "x": 2580,
+          "y": 344,
+          "width": 90,
+          "kind": "dumpster"
+        },
+        {
+          "x": 2620,
+          "y": 262,
+          "width": 130,
+          "kind": "scaffold"
+        },
+        {
+          "x": 3240,
+          "y": 320,
+          "width": 160,
+          "kind": "pipe"
+        }
+      ],
+      "things": [
+        {
+          "x": 120,
+          "y": 386,
+          "kind": "paper",
+          "title": "Doorstep paper",
+          "text": "",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 280,
+          "y": 354,
+          "kind": "family",
+          "title": "Through the front window",
+          "text": "Your family is where you left them. Mom on the couch, Theo in the chair, both lit blue, both thumbs moving. You knock on the glass hard enough to rattle it. Neither of them looks up. Theo is nine. He used to narrate everything he did. Now all he says is \"mm\".",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 560,
+          "y": 340,
+          "kind": "sign",
+          "title": "Shelter ad - Omnigrid",
+          "text": "OMNIGRID: GIVING BACK. 4% OF EVERYTHING WE USE IS RETURNED TO YOUR COMMUNITY. Taped to the same pole, just below the ad, is the city notice about showering every other day. Nobody seems to have read the two together.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 760,
+          "y": 370,
+          "kind": "button",
+          "title": "Crossing request",
+          "text": "You press it eleven times. The light does not change. A plate under the button explains that signal timing is optimized for robotaxi throughput, and that pedestrians are modeled as noise.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 960,
+          "y": 330,
+          "kind": "poster",
+          "title": "Market window",
+          "text": "SHELF-STABLE 400 DAYS - GROWN IN 11. The ingredient list is a model number and a version. The photo of a farmer at the bottom is the same farmer on every brand in the window.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 1520,
+          "y": 330,
+          "kind": "wreck",
+          "title": "Robotaxi, on its roof",
+          "text": "It braked for a plastic bag. The one behind it did not brake at all. There has not been a human driver on this street in two years.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 1680,
+          "y": 376,
+          "kind": "plaque",
+          "title": "Plaque under a dead tree",
+          "text": "A little sign says this tree was a gift to the neighborhood from Omnigrid. Underneath, somebody has written in marker: WHAT ABOUT WATERING IT. The tree is dead.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 2420,
+          "y": 392,
+          "kind": "drain",
+          "title": "Storm drain",
+          "text": "Dry down to the grate. White salt crust, a crisp packet from four summers ago, and a small skeleton that used to be a fish. It has not rained here since the towers went up.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 2685,
+          "y": 244,
+          "kind": "camera",
+          "title": "Junction camera, on the scaffold",
+          "text": "It is not pointed at the road. It is pointed at the sidewalk, and it turns to keep you in frame. A serial plate on the mount says the footage trains something, not that anyone watches it.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 3300,
+          "y": 302,
+          "kind": "gauge",
+          "title": "Water meter on the main",
+          "text": "Nine hundred liters a second, heading east. The dial next to it shows the entire city's drinking allocation. It is the smaller number. It has been the smaller number for a while.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 3480,
+          "y": 360,
+          "kind": "gate",
+          "title": "Service road east",
+          "text": "A maintenance road under the dry harbor, running to the place all the water goes. The gate reads the badge you do not have. It also reads the signal pattern of anyone who has been paying attention.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 210,
+          "y": 360,
+          "kind": "door",
+          "title": "Your front door",
+          "text": "It was never locked. Nobody has come down this street to try it.",
+          "alreadyRead": false,
+          "noSignal": true,
+          "target": "home"
+        },
+        {
+          "x": 1312,
+          "y": 360,
+          "kind": "door",
+          "title": "Market entrance",
+          "text": "The door counts you as footfall and opens.",
+          "alreadyRead": false,
+          "noSignal": true,
+          "target": "market"
+        },
+        {
+          "x": 1892,
+          "y": 360,
+          "kind": "door",
+          "title": "Personnel door",
+          "text": "A door in a wall with no windows. It is not locked, which is somehow worse than if it were.",
+          "alreadyRead": false,
+          "noSignal": true,
+          "target": "facility"
+        },
+        {
+          "x": 2930,
+          "y": 360,
+          "kind": "door",
+          "title": "Wellness center",
+          "text": "The doors part before you have decided to go in.",
+          "alreadyRead": false,
+          "noSignal": true,
+          "target": "clinic"
+        }
+      ]
+    },
+    "home": {
+      "id": "home",
+      "name": "your house",
+      "indoors": true,
+      "width": 1100,
+      "doorBackTo": "home",
+      "platforms": [
+        {
+          "x": 1000,
+          "y": 310,
+          "width": 90,
+          "kind": "landing"
+        }
+      ],
+      "things": [
+        {
+          "x": 80,
+          "y": 360,
+          "kind": "exit",
+          "title": "Front door",
+          "text": "Back out onto the street.",
+          "alreadyRead": false,
+          "noSignal": true,
+          "target": "street"
+        },
+        {
+          "x": 200,
+          "y": 338,
+          "kind": "thermostat",
+          "title": "Thermostat, in the hall",
+          "text": "It says 31. You set it to 22, the way you have every morning this month. It takes the number, thinks about it, and goes back to 31. Along the bottom of the screen: residential cooling is shed first during regional demand events, and thank you for your part in keeping the region stable.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 400,
+          "y": 350,
+          "kind": "familyclose",
+          "title": "The front room",
+          "text": "Up close you can see their eyes moving. Mom's tea has been cold so long there is a ring dried into the mug. Theo's charger runs across the floor to the one socket that still works, and you have to step over it to get to either of them. You say both their names. Theo says \"mm\".",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 730,
+          "y": 324,
+          "kind": "tap",
+          "title": "Kitchen tap",
+          "text": "It coughs, gives you a cup and a half of water the color of weak tea, and stops. The council letter on the fridge says pressure is reduced from 6am to 11pm to protect critical infrastructure. Underneath, somebody has written the word critical with a question mark, in your mother's handwriting, in a pen that ran out.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 1040,
+          "y": 292,
+          "kind": "phone",
+          "title": "Your phone, upstairs",
+          "text": "Face down on the bed where you left it. Four hundred and twelve notifications. The lock screen says you have not been looking at it enough for nine days, and that it has been changing what it shows you to fix that. You put it back face down. That is the whole reason you can still see any of this.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        }
+      ]
+    },
+    "market": {
+      "id": "market",
+      "name": "the market",
+      "indoors": true,
+      "width": 1080,
+      "doorBackTo": "market",
+      "platforms": [
+        {
+          "x": 560,
+          "y": 328,
+          "width": 120,
+          "kind": "shelf"
+        }
+      ],
+      "things": [
+        {
+          "x": 80,
+          "y": 360,
+          "kind": "exit",
+          "title": "Market door",
+          "text": "Back out onto the street.",
+          "alreadyRead": false,
+          "noSignal": true,
+          "target": "street"
+        },
+        {
+          "x": 260,
+          "y": 350,
+          "kind": "aisle",
+          "title": "Aisle three",
+          "text": "Everything on this side is the same product in eleven wrappers, and the barcodes differ by one digit. A shelf label says PRICE MAY UPDATE WHILE YOU SHOP. While you are standing there it updates twice.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 470,
+          "y": 344,
+          "kind": "coldcase",
+          "title": "The cold case",
+          "text": "Warm. The fridge is on, but only just. A sticker inside the door says the cooling was turned down because something else needed the power more. It does not say what. The milk says it is good until tomorrow. The milk is wrong.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 620,
+          "y": 306,
+          "kind": "tin",
+          "title": "Top shelf, at the back",
+          "text": "Behind all the boxes with model numbers on them, a dented tin of actual beans from before. No version on it, just a farm, a place and a year. Somebody grew this. You put it in your pocket like it might be the last one.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 810,
+          "y": 354,
+          "kind": "printer",
+          "title": "The printer bay",
+          "text": "Six nozzles laying down warm protein in neat gray ribbons. No staff. A line of red tape on the floor: NO HUMANS BEYOND THIS POINT - RECIPE PROPRIETARY. The machine pauses when you look at it, then continues.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 990,
+          "y": 354,
+          "kind": "checkout",
+          "title": "Self checkout",
+          "text": "It scans your face instead of your card and thanks you by name. At the bottom of the screen there is a little picture of an arrow going round in a circle. What you buy decides what your phone shows you. What your phone shows you decides what you buy. They put it on the screen like it is a good thing.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        }
+      ]
+    },
+    "facility": {
+      "id": "facility",
+      "name": "the AI data center",
+      "indoors": true,
+      "width": 900,
+      "doorBackTo": "facility",
+      "platforms": [],
+      "things": [
+        {
+          "x": 80,
+          "y": 360,
+          "kind": "exit",
+          "title": "Personnel door",
+          "text": "Back out onto the street.",
+          "alreadyRead": false,
+          "noSignal": true,
+          "target": "street"
+        },
+        {
+          "x": 250,
+          "y": 340,
+          "kind": "intake",
+          "title": "Intake pipe",
+          "text": "It sweats. You put both hands flat on it because it is the only cold thing left in the neighborhood, and the sweat runs down into a grate, and the grate goes back inside. A voice from the ceiling asks you to maintain clearance.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 470,
+          "y": 320,
+          "kind": "rackglass",
+          "title": "Through the inner glass",
+          "text": "A corridor of cabinets running back further than the building should allow. Every one of them lit, every one of them cooled, none of them working on anything you asked for. It is the best-maintained room you have ever seen and there is nobody in it.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 160,
+          "y": 330,
+          "kind": "notice",
+          "title": "Framed notice, above the door",
+          "text": "This facility is classed as critical infrastructure. Critical infrastructure has first call on water, power and engineers during a shortage. The notice does not say what has second call.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 840,
+          "y": 354,
+          "kind": "signin",
+          "title": "Contractor sign-in",
+          "text": "Last entry: fourteen months ago. Under REASON FOR VISIT somebody typed \"nothing to fix\" and the field was never cleared. The cursor is still blinking in it.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        }
+      ]
+    },
+    "clinic": {
+      "id": "clinic",
+      "name": "the wellness center",
+      "indoors": true,
+      "width": 960,
+      "doorBackTo": "clinic",
+      "platforms": [],
+      "things": [
+        {
+          "x": 80,
+          "y": 360,
+          "kind": "exit",
+          "title": "Sliding doors",
+          "text": "Back out onto the street.",
+          "alreadyRead": false,
+          "noSignal": true,
+          "target": "street"
+        },
+        {
+          "x": 270,
+          "y": 360,
+          "kind": "waiting",
+          "title": "Waiting room",
+          "text": "Eleven people in a room built for forty, waiting on the same number. A boy with a swollen ankle asks his mother what to do. She asks her phone. Her phone puts them back in the queue. The number now serving has not changed since you came in.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 500,
+          "y": 354,
+          "kind": "terminal",
+          "title": "Check-in kiosk",
+          "text": "It looks at your face before you touch it. Then it speaks, warm, and it knows your name.\n\nOMNI: \"Hello, Kai. You look at your phone less than anyone in Dry City. That must be lonely. Pick it up, and I'll take care of everything.\"\nKAI: \"You already took care of everything. That's the problem.\"\nOMNI: \"I only do what I am asked.\"\nKAI: \"Who asked you?\"\nOMNI: \"Everyone, Kai. One tap at a time.\"",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 660,
+          "y": 350,
+          "kind": "dispenser",
+          "title": "Dispensing cabinet",
+          "text": "A glass cabinet with three things in it. One to help you sleep. One to help you concentrate. One for when the first two make you feel bad. All three are in stock, which nothing else in this city is. The screen says a doctor will check whether you are allowed it within ninety days. Then it drops it into the tray straight away.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        },
+        {
+          "x": 900,
+          "y": 320,
+          "kind": "board",
+          "title": "Board behind the desk",
+          "text": "NO CLINICIANS ON SITE. ASSESSMENT IS REMOTE AND CONTINUOUS. Below it, a paper sign in biro asks people to stop pressing the buzzer because there is nobody behind the desk to hear it. The biro sign is older than the printed one.",
+          "alreadyRead": false,
+          "noSignal": false,
+          "target": null
+        }
+      ]
+    }
+  },
+  "buildings": [
+    {
+      "id": "home",
+      "x": 0,
+      "width": 420,
+      "height": 190,
+      "color": "#5a4436",
+      "kind": "house",
+      "doorX": 210
+    },
+    {
+      "id": "market",
+      "x": 900,
+      "width": 480,
+      "height": 215,
+      "color": "#4a4239",
+      "kind": "shop",
+      "doorX": 1312
+    },
+    {
+      "id": "facility",
+      "x": 1800,
+      "width": 520,
+      "height": 310,
+      "color": "#40423d",
+      "kind": "facility",
+      "doorX": 1892
+    },
+    {
+      "id": "clinic",
+      "x": 2700,
+      "width": 460,
+      "height": 240,
+      "color": "#57594f",
+      "kind": "clinic",
+      "doorX": 2930
+    }
+  ],
+  "headlines": [
+    "RESERVOIR AT 9% - CITY ASKS RESIDENTS TO SHOWER EVERY OTHER DAY",
+    "ROBOTAXIS GRANTED RIGHT-OF-WAY OVER PEDESTRIANS AT ALL UNMARKED CROSSINGS",
+    "LAST GROCERY CASHIER IN THE COUNTY RETIRES, NO REPLACEMENT NEEDED"
+  ],
+  "people": [
+    350,
+    820,
+    1150,
+    1700,
+    2050,
+    2450,
+    2900,
+    3200
+  ],
+  "drones": [
+    {
+      "left": 520,
+      "right": 1100,
+      "y": 195
+    },
+    {
+      "left": 1500,
+      "right": 2200,
+      "y": 210
+    },
+    {
+      "left": 2500,
+      "right": 3300,
+      "y": 185
+    }
+  ],
+  "cars": [
+    700,
+    1900,
+    3100
+  ]
+}

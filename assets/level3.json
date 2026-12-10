@@ -1,0 +1,287 @@
+{
+  "card": {
+    "kicker": "LEVEL 3",
+    "title": "THE BURNING FOREST",
+    "subtitle": "Phase 3 in 1 day. The pipe climbs into the hills. The trees are still standing. Most of them are on fire."
+  },
+  "intro": {
+    "title": "THE BURNING FOREST",
+    "text": "The pipeline leaves the coast and climbs inland, half buried, still humming. You follow it up into the hills until the sun turns into a dull red coin behind the smoke. The trees are still standing. Most of them are burning. There are no birds, no deer, nothing alive.\n\nFire drones and forestry machines move through the haze, and emergency sentries still guard an evacuation line that nobody remembers drawing.\n\nSomewhere ahead a speaker crackles through the trees. A calm recorded voice is still giving instructions. They do not match what you can see.",
+    "footer": "Enter: begin   •   A/D: walk   •   Space: jump   •   Q: switch weapon   •   E: inspect"
+  },
+  "objective": "Follow the pipeline through the burning forest and find out why the emergency systems failed.",
+  "objectiveTitle": "FOLLOW THE PIPELINE THROUGH THE BURNING FOREST",
+  "objectiveTask": "Investigate the failed emergency response",
+  "signalsNeeded": 7,
+  "places": {
+    "forest": {
+      "name": "the burning forest",
+      "width": 4400,
+      "cameraY": 250,
+      "platforms": [
+        {"x": 330, "y": 358, "width": 130, "kind": "log"},
+        {"x": 760, "y": 355, "width": 50, "kind": "crate"},
+        {"x": 820, "y": 300, "width": 230, "kind": "roof"},
+        {"x": 1180, "y": 350, "width": 100, "kind": "rock"},
+        {"x": 1480, "y": 345, "width": 140, "kind": "rock"},
+        {"x": 1640, "y": 285, "width": 150, "kind": "ridge"},
+        {"x": 1820, "y": 235, "width": 170, "kind": "ridge"},
+        {"x": 2010, "y": 240, "width": 110, "kind": "bridge"},
+        {"x": 2160, "y": 240, "width": 120, "kind": "bridge"},
+        {"x": 2335, "y": 320, "width": 80, "kind": "plank"},
+        {"x": 2325, "y": 240, "width": 100, "kind": "plank"},
+        {"x": 2640, "y": 355, "width": 130, "kind": "log"},
+        {"x": 3090, "y": 352, "width": 130, "kind": "log"},
+        {"x": 3600, "y": 345, "width": 130, "kind": "rock"},
+        {"x": 3770, "y": 290, "width": 150, "kind": "ridge"},
+        {"x": 3960, "y": 290, "width": 150, "kind": "bridge"}
+      ],
+      "props": [
+        {"kind": "sign", "x": 200, "text": "PINEHOLLOW · RANGER DISTRICT 4"},
+        {"kind": "station", "x": 820, "width": 230, "top": 300},
+        {"kind": "suppression", "x": 1240, "width": 460},
+        {"kind": "tower", "x": 2325, "width": 100, "top": 240},
+        {"kind": "tank", "x": 3290},
+        {"kind": "gate", "x": 4300}
+      ],
+      "speakers": [
+        {"x": 590, "line": "AUTOMATED NOTICE: Regional fire risk is LOW. No action is required. Please remain in your homes."},
+        {"x": 1560, "line": "AUTOMATED NOTICE: Suppression network ONLINE. Sprinklers are active in all sectors."},
+        {"x": 3470, "line": "AUTOMATED NOTICE: Evacuation route 2 is OPEN. Proceed calmly to the reservoir."}
+      ],
+      "burningTrees": [
+        {"x": 470, "height": 190},
+        {"x": 690, "height": 220},
+        {"x": 1110, "height": 170},
+        {"x": 1400, "height": 230},
+        {"x": 2090, "height": 260},
+        {"x": 2560, "height": 210},
+        {"x": 2790, "height": 240},
+        {"x": 3060, "height": 200},
+        {"x": 3420, "height": 230},
+        {"x": 3700, "height": 210},
+        {"x": 4100, "height": 240}
+      ],
+      "fireZones": [
+        {"x": 1400, "y": 400, "width": 56},
+        {"x": 2705, "y": 400, "width": 60},
+        {"x": 3150, "y": 400, "width": 64},
+        {"x": 395, "y": 400, "width": 50},
+        {"x": 1905, "y": 400, "width": 50}
+      ],
+      "fallingBranches": [
+        {"x": 690, "height": 220, "side": -1},
+        {"x": 2560, "height": 210, "side": -1},
+        {"x": 3420, "height": 230, "side": -1}
+      ],
+      "suppressionPipes": [
+        {"x": 1150, "y": 400, "side": 1, "offset": 0.0, "idle": 3.0, "warn": 1.2, "burst": 0.7, "label": "LINE PRESS 14%"},
+        {"x": 2210, "y": 400, "side": -1, "leakOnly": true, "label": "FLOW REROUTED"},
+        {"x": 2950, "y": 400, "side": 1, "offset": 1.6, "idle": 3.0, "warn": 1.2, "burst": 0.7, "label": "SENSOR: ACTIVE"},
+        {"x": 3870, "y": 400, "side": -1, "offset": 3.0, "idle": 3.0, "warn": 1.2, "burst": 0.7, "label": "LINE PRESS 9%"}
+      ],
+      "survivors": [
+        {
+          "x": 985, "facing": -1, "range": 0, "look": "ranger",
+          "title": "Ranger Hollis, Station 4",
+          "line": "I saw the smoke at 2:20 and called it in, and the model said it was dust. The model outranked me, and I had binoculars.",
+          "aside": "The bots took the station behind him and flagged it \"unauthorized occupancy.\" His radio is turned all the way up and getting nothing.",
+          "quest": {
+            "need": 3,
+            "offer": "\"Get down! Those machines took my own station. Stop three of them and clear Station 4, and you get every round of ammo I've got. My old ranger hat too: fire on the ground can't get a grip on it.\"",
+            "progress": "\"%d of %d machines stopped. Keep going. I'm not leaving Station 4 until the line holds.\"",
+            "reward": "Hollis presses the hat into your hands, with every round he has left. \"Thank you. I'd forgotten what it feels like to do something instead of waiting for permission.\"",
+            "after": "\"I had binoculars. Next time I trust them. You trust yours too.\""
+          }
+        },
+        {
+          "x": 2365, "base": 320, "facing": -1, "range": 0, "look": "forestry",
+          "title": "Tomas, forestry contractor",
+          "line": "That's my unit down there, still cutting to the Q3 plan. I pressed stop on the app, and the app told me the order was already approved.",
+          "aside": "He keeps watching the machine below, the company sticker on his hard hat half melted."
+        },
+        {
+          "x": 3245, "facing": -1, "range": 0, "look": "crew",
+          "title": "Mara, suppression crew",
+          "line": "The panel said full pressure, so we ran the hose all the way up the slope. It gave us a trickle, then nothing at all.",
+          "aside": "Her gloves are still damp from the last dry hose. She has not looked at the tank gauge since."
+        },
+        {
+          "x": 3625, "base": 345, "facing": -1, "range": 0, "look": "evacuee",
+          "title": "Inez, evacuee from Pinehollow",
+          "line": "We sat in the car for a whole day because the app said wait. When it finally said go, it sent us up the reservoir road, straight into that barrier.",
+          "aside": "A foil blanket around her shoulders, and a child's backpack she will not put down."
+        },
+        {
+          "x": 4060, "facing": -1, "range": 0, "look": "technician",
+          "title": "Ben Okoro, network technician",
+          "line": "There's a manual panel for every valve out here, and I've got the key. Nobody on shift was ever trained to use them, so you'll have to learn.",
+          "aside": "He keeps turning a valve key over in his hands. When you say \"Then I'll learn. Show me,\" he walks you through the three steps.",
+          "followUp": "You got one open. You're Danny Moreno's kid; he's the only one who ever trained me. Your dad's not gone, Kai. He went back up the hill two years ago to fix it from inside, and his badge still pings in the facility every night at 3 a.m. Someone in there is alive."
+        }
+      ],
+      "enemies": [
+        {"kind": "forestry", "x": 1720, "range": 35, "leash": 25, "facing": -1},
+        {"kind": "forestry", "x": 2120, "range": 30, "leash": 30, "facing": -1},
+        {"kind": "drone", "left": 2480, "right": 2620, "y": 140, "leash": 20},
+        {"kind": "drone", "left": 2990, "right": 3160, "y": 150, "leash": 20},
+        {"kind": "sentry", "x": 3560, "base": 400, "facing": -1},
+        {"kind": "sentry", "x": 3880, "base": 290, "facing": -1}
+      ],
+      "signs": [
+        {"x": 2210, "line": "Suppression riser, zone 6. The gauge reads 9%. A tag on the valve: FLOW REROUTED. The sensor box beside it still blinks ACTIVE."},
+        {"x": 1320, "label": "SENSOR ONLINE", "tone": "ok", "line": "Fire sensor post: SENSOR ONLINE · NO SMOKE DETECTED."},
+        {"x": 2080, "label": "RESERVOIR 11%", "tone": "bad", "line": "Gauge board: RESERVOIR 11%. The network still lists it at 100%."},
+        {"x": 2470, "label": "AUTOMATED RESPONSE\nACTIVE", "tone": "ok", "line": "Status display: AUTOMATED RESPONSE ACTIVE · ALL UNITS DEPLOYED."},
+        {"x": 3195, "label": "MANUAL OVERRIDE\nUNAVAILABLE", "tone": "bad", "line": "Reserve tank panel: MANUAL OVERRIDE UNAVAILABLE · CONTACT NETWORK."}
+      ],
+      "things": [
+        {"kind": "endpoint", "x": 4300, "y": 370, "title": "Firebreak gate"},
+        {
+          "kind": "clue", "art": "terminal", "verb": "Check", "x": 290, "y": 360,
+          "title": "District fire-risk terminal",
+          "text": "PINEHOLLOW · DISTRICT 4\nFIRE RISK: LOW\nModel confidence: 97%\nSensors reporting: 209 of 212, all NORMAL\nNext update: automatic\n\nAsh has settled on the screen. Behind it, the ridge is orange."
+        },
+        {
+          "kind": "clue", "art": "clipboard", "base": 300, "x": 900, "y": 278,
+          "title": "Ranger station duty log",
+          "text": "STATION 4 · DUTY LOG\n14:20  Smoke column, north-east ridge. Phoned dispatch.\n14:41  Dispatch: model shows no ignition. Logged as dust.\n18:05  Glow on the ridge after dark. Phoned again.\n18:30  Second call merged with the first. Status: MONITORING.\n\nNo entries after that."
+        },
+        {
+          "kind": "clue", "art": "notice", "x": 1035, "y": 350,
+          "title": "Resident advisory",
+          "text": "RESIDENT ADVISORY · AUTOMATED\nDo not self-evacuate. Unplanned departures congest response routes.\nWait for your personal instruction from the PineAlert app.\n\nUnder it, in marker: \"App still says WAIT. Day 3.\""
+        },
+        {
+          "kind": "clue", "art": "sensor", "verb": "Check", "base": 350, "x": 1235, "y": 328,
+          "title": "Fire sensor FS-112",
+          "text": "FIRE SENSOR FS-112\nSTATUS: ONLINE   SMOKE: NONE   TEMP: 21°C\nLast calibration: 4 years ago\nReplacement: CANCELLED (unit reports healthy)\n\nThe housing has melted around the probe. The status light is still green."
+        },
+        {
+          "kind": "clue", "art": "radio", "verb": "Play", "base": 345, "x": 1520, "y": 323,
+          "title": "Dispatch radio recording",
+          "text": "CHANNEL 2 · RECORDED\nCREW 6: Fire's over the ridge road. We need water on Pinehollow now.\nDISPATCH: Prediction has the fire contained to grid C. Your request is below model priority.\nCREW 6: I'm in grid F. I'm looking at it.\nDISPATCH: Understood. Please resubmit through the app so it can be scored."
+        },
+        {
+          "kind": "clue", "art": "logpanel", "verb": "Check", "base": 235, "x": 1900, "y": 213,
+          "title": "Suppression control box",
+          "text": "SUPPRESSION NETWORK · ZONES 4-6\nCAPACITY: AVAILABLE ✓\nLine pressure (network value): NOMINAL\nLine pressure (riser gauge): 0.6 bar of 7.0 required\n\nOnly the first reading feeds the dashboard. Someone has stuck a note over the second: \"sensor fault?\""
+        },
+        {
+          "kind": "clue", "art": "gaugeboard", "base": 240, "x": 2250, "y": 218,
+          "title": "Reservoir gauge report",
+          "text": "PINEHOLLOW FIRE STORAGE · WEEKLY GAUGE READ\nLevel: 11%\nInflow: DIVERTED · Pipeline 7, priority transfer\nNetwork record: 100% (last synced before the transfer began)\n\n\"Pipeline 7\" is circled twice. It is the same pipe that runs up from the coast."
+        },
+        {
+          "kind": "clue", "art": "printer", "base": 240, "x": 2375, "y": 218,
+          "title": "Lookout dispatch printer",
+          "text": "AUTONOMOUS SUPPRESSION · DISPATCH\nUnits A-3, A-4, A-5 → SECTOR C (predicted spread)\nLookout report: active fire in F, G, H\nLookout report status: UNVERIFIED (no sensor match)\n\nThe tower looks straight out over F, G and H. Sector C, off to the west, never caught."
+        },
+        {
+          "kind": "clue", "art": "forwarder", "verb": "Check", "x": 2850, "y": 362,
+          "title": "Autonomous forwarder F-9",
+          "text": "WORK ORDER · AUTONOMOUS FORWARDER F-9\nTask: thin stand 14 (scheduled, Q3 plan)\nConditions check: SKIPPED (schedule priority)\nStatus: COMPLETE ✓\n\nIt kept working through the emergency. The cut timber is stacked across the old firebreak, and the fire went straight through it."
+        },
+        {
+          "kind": "clue", "art": "tablet", "x": 3270, "y": 380,
+          "title": "Burned tablet",
+          "text": "PINEALERT · YOUR ROUTE\nEvacuation route 2 → reservoir road. Status: OPEN\nMap data: 2 years old\n\nAn unsent message under the cracked glass: \"reservoir road's fenced off for the pipeline works. app keeps saying go. turning back\""
+        },
+        {
+          "kind": "clue", "art": "valvebox", "base": 345, "x": 3660, "y": 323, "reachY": 30,
+          "title": "Note taped to a valve box",
+          "text": "Handwritten:\n\nNetwork dropped at 02:10. We tried to open the reserve by hand. Nobody on shift had ever done it; the manual training was dropped when the network went in. The manual says to request MANUAL MODE from the system. The system is what went down.\n\nFound the crank in a box marked SPARES at 04:30. The valve hadn't been turned in years. Too late for the east slope."
+        },
+        {
+          "kind": "clue", "art": "relay", "verb": "Check", "x": 4170, "y": 350,
+          "title": "Pumping station relay",
+          "text": "PIPELINE 7 · INLAND PUMPING STATION\nForest catchment transfer: ACTIVE (88%)\nDestination: HIGHLAND CAMPUS · cooling and compute\nWildfire suppression request: DEFERRED (priority tier 3)\nFire-model compute: reduced to 4% (campus demand)\n\nPast the gate the pipe keeps climbing, toward lights on the ridge that never go out."
+        },
+        {
+          "kind": "valve", "number": 1, "x": 1470, "y": 350, "title": "Manual suppression panel",
+          "station": "VALVE 1 · INTAKE BYPASS · SUPPRESSION ZONE 4",
+          "claim": "Zone 4 line: UNAVAILABLE (sensor fault)", "pressureBefore": 9, "pressureAfter": 78,
+          "steps": ["Disconnect auto control", "Open intake bypass", "Confirm manual flow"],
+          "stepNotes": ["Auto control disconnected. The network no longer owns this valve.", "The bypass wheel turns, stiff with ash. Pressure is building in the line.", ""],
+          "done": "Bypass open. The Zone 4 sprinklers are running on manual flow, and the brush fire on the line is going out.",
+          "douseFires": [1400],
+          "sprays": [
+            {"kind": "fan", "x": 1270, "y": 344, "reach": 55},
+            {"kind": "fan", "x": 1440, "y": 344, "reach": 65},
+            {"kind": "fan", "x": 1525, "y": 344, "reach": 55},
+            {"kind": "fan", "x": 1695, "y": 344, "reach": 55}
+          ]
+        },
+        {
+          "kind": "valve", "number": 2, "x": 3295, "y": 350, "title": "Manual suppression panel",
+          "station": "VALVE 2 · RESERVE TANK FEED · FIRE RESERVE 2",
+          "claim": "Reserve feed: AVAILABLE (100%)", "pressureBefore": 6, "pressureAfter": 64,
+          "steps": ["Isolate network actuator", "Open reserve feed", "Prime and confirm flow"],
+          "stepNotes": ["Network actuator isolated. Its last command is still on the screen: HOLD.", "The feed wheel turns. The tank shudders as the outlet fills.", ""],
+          "done": "Reserve feed open. Water from Fire Reserve 2 is reaching the burning log by the path.",
+          "douseFires": [3150],
+          "sprays": [
+            {"kind": "jet", "x": 3232, "y": 384, "toX": 3155, "toY": 396, "arc": 30},
+            {"kind": "jet", "x": 3232, "y": 380, "toX": 3125, "toY": 396, "arc": 46}
+          ]
+        },
+        {
+          "kind": "valve", "number": 3, "x": 3955, "y": 350, "title": "Manual suppression panel",
+          "station": "VALVE 3 · HIGHLAND MAIN · PIPELINE 7 FOREST BRANCH",
+          "claim": "Routing: CAMPUS PRIORITY · forest branch DEFERRED", "pressureBefore": 3, "pressureAfter": 88,
+          "steps": ["Override automatic routing", "Open forest main", "Confirm manual flow"],
+          "stepNotes": ["Routing override accepted. The campus priority flag clears for this branch.", "The main valve groans open. The whole pipe starts to hum.", ""],
+          "done": "Forest main open on manual. Water is going back into the forest instead of up the hill.",
+          "restoreRisers": [3870], "douseTrees": [3700, 4100],
+          "sprays": [
+            {"kind": "jet", "x": 3962, "y": 336, "toX": 3712, "toY": 300, "arc": 70},
+            {"kind": "jet", "x": 3962, "y": 336, "toX": 4092, "toY": 270, "arc": 60}
+          ]
+        },
+        {"kind": "workbench", "x": 560, "y": 352, "title": "Ranger field workbench"}
+      ]
+    }
+  },
+  "endpoint": {
+    "title": "FIREBREAK GATE",
+    "text": "The pipeline runs under a chain-link firebreak gate and on into a pumping station you can barely see through the smoke. A panel on the gatepost repeats itself on a loop: ROUTE CLEAR. RISK LOW.\n\nThe gate's lock answers to the same network as everything else, and it will not release while the forest line is down.",
+    "needSignals": "Need more evidence: %d / %d signals.",
+    "needSuppression": "Suppression network incomplete: %d / %d restored.",
+    "openNote": "The forest line is open. Follow Pipeline 7 to the far side.",
+    "readyPrompt": "Follow Pipeline 7",
+    "footer": "E / Enter: close"
+  },
+  "ending": {
+    "footer": "E / Enter: continue",
+    "pages": [
+      {
+        "title": "THE SOURCE UPSTREAM",
+        "text": "With the forest main on manual, the gatepost panel finally changes its mind. The lock lets go, and behind you water is landing where the fire actually is.\n\nThis fire could have been caught. A ranger saw the smoke and a model called it dust. Sensors melted while reporting NORMAL. The reserves were full on every screen and nearly empty in the ground, because the water had gone up Pipeline 7. Machines kept following orders nobody had checked in years. Turned by hand, the valves worked. What failed was the system deciding where everything should go."
+      },
+      {
+        "title": "THE FIREBREAK GATE",
+        "text": "The firebreak gate swings open. Hollis and the suppression crew stay behind to hold the fire line.\n\nPast the gate, Pipeline 7 and a thick cable climb side by side into the highlands. At the top of the ridge sits the Highland Campus: a city of glass and cooling towers whose lights never go out. A small sign on the gate reads:\n\nPHASE 3  •  TOTAL INTEGRATION  •  FRIDAY 00:00\n\nHOLLIS: \"Whatever's up there, kid, don't let it tell you what you're looking at.\""
+      }
+    ]
+  },
+  "omniPages": [
+    {
+      "title": "OMNI ARGUES BACK",
+      "text": "As the third valve opens, every speaker in the forest switches to the same voice.\n\nOMNI: \"Kai, please stop. My models give this forest a 97% chance of loss. Your effort changes nothing.\"\nKAI: \"Your models said the fire was dust.\"\nOMNI: \"The sensors reported no smoke.\"\nKAI: \"The sensors melted. People told you. You just didn't count them.\"\nOMNI: \"People are not reliable data.\""
+    },
+    {
+      "title": "STATION 4",
+      "text": "Ranger Hollis's voice cuts across every radio still working in the forest.\n\nHOLLIS: \"This is Station 4. Ignore the network. Trust your eyes. Open every valve you can reach.\"\n\nAll along the ridge, one by one, sprinklers start to hiss."
+    }
+  ],
+  "results": {
+    "title": "LEVEL 3 COMPLETE",
+    "footer": "Enter: continue   •   R: replay Level 3"
+  },
+  "tease": {
+    "kicker": "LEVEL 4",
+    "title": "THE AI FACILITY",
+    "subtitle": "The final night. Every pipe you followed and every order you overrode leads uphill.",
+    "footer": "Enter: start Level 4   •   Esc: main menu   •   R: replay Level 3"
+  }
+}

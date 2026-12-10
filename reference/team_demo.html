@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dry City — side view</title>
+<style>
+  body {
+    margin: 0;
+    padding: 12px;
+    background: #0b0d0e;
+    color: #ded6c4;
+    font-family: "Courier New", monospace;
+    display: flex;
+    justify-content: center;
+  }
+  #wrap { width: 100%; max-width: 900px; }
+
+  #hud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 13px;
+    color: #9aa3a2;
+    padding: 6px 2px 8px;
+  }
+  #hud b { color: #ded6c4; font-weight: normal; }
+  #signals { color: #7fd4c1; }
+  #where { color: #c2a15e; }
+  #objective { flex-basis: 100%; color: #c2a15e; font-size: 12px; }
+
+  canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #1b1a1c;
+    border: 1px solid #23262a;
+  }
+
+  #panel {
+    min-height: 86px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    background: #101315;
+    border: 1px solid #23262a;
+    border-top: none;
+  }
+  #panel h3 { margin: 0 0 4px; font-size: 13px; color: #c2a15e; font-weight: normal; }
+  #panel p { margin: 0; color: #c6c1b4; }
+  #panel .dim { color: #5c6360; }
+
+  #touch { display: none; justify-content: space-between; margin-top: 10px; }
+  #touch button {
+    width: 62px;
+    height: 56px;
+    background: #191d20;
+    color: #ded6c4;
+    border: 1px solid #2c3135;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 16px;
+    touch-action: none;
+  }
+  #moveButtons { display: flex; gap: 8px; }
+  #actionButtons { display: flex; gap: 8px; }
+  @media (pointer: coarse) { #touch { display: flex; } }
+
+  #overlay {
+    position: fixed;
+    inset: 0;
+    padding: 24px;
+    background: rgba(8, 9, 10, 0.93);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  #overlay.hidden { display: none; }
+  #overlay div { max-width: 520px; font-size: 14px; line-height: 1.6; }
+  #overlay h1 { margin: 0 0 14px; font-size: 22px; color: #c2a15e; font-weight: normal; letter-spacing: .12em; }
+  #overlay .key { color: #7fd4c1; }
+</style>
+</head>
+<body>
+
+<div id="wrap">
+  <div id="hud">
+    <span>attention <b id="attention">■ ■ ■</b></span>
+    <span>signals <b id="signals">0 / 14</b></span>
+    <span>where <b id="where">the street</b></span>
+    <span>reservoir <b>9%</b></span>
+    <span id="objective">Four doors on this street. All of them open.</span>
+  </div>
+
+  <canvas id="game" width="880" height="520"></canvas>
+
+  <div id="panel">
+    <h3 id="panelTitle">&nbsp;</h3>
+    <p id="panelText" class="dim">Walk up to anything that glows and press E. Amber means a door.</p>
+  </div>
+
+  <div id="touch">
+    <div id="moveButtons">
+      <button data-key="a">←</button>
+      <button data-key="d">→</button>
+    </div>
+    <div id="actionButtons">
+      <button data-key=" ">jump</button>
+      <button id="look">E</button>
+    </div>
+  </div>
+</div>
+
+<div id="overlay">
+  <div>
+    <h1>DRY CITY</h1>
+    <p>You wake up, and your family is still in the front room, lit blue, thumbs moving, not answering you.</p>
+    <p>Everyone outside is the same way, when you can find them. The sky is the wrong color and nobody has mentioned it in weeks.</p>
+    <p><span class="key">A / D</span> or arrows to walk ·
+       <span class="key">Space</span> to jump ·
+       <span class="key">E</span> to look at things, and to go through doors</p>
+    <p class="key">Press any key to begin</p>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DRY CITY - side-scrolling version
+
+   There are four buildings on this street and you can walk into
+   all four of them. Each one is its own little room that the
+   game switches to, listed in section 3.
+
+   Sections in this file:
+     1.  Settings
+     2.  The street layout
+     3.  The four buildings and what is inside them
+     4.  Places: switching between the street and a room
+     5.  Helper functions
+     6.  The player
+     7.  Robotaxis
+     8.  Drones
+     9.  People
+     10. Looking at things, and going through doors
+     11. Panel, HUD, winning and losing
+     12. Controls
+     13. Drawing the street
+     14. Drawing the insides
+     15. The game loop
+   ============================================================ */
+
+
+/* ---------- 1. SETTINGS ---------- */
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const SCREEN_WIDTH = canvas.width;
+const SCREEN_HEIGHT = canvas.height;
+
+const STREET_LENGTH = 3600;    // how far east the street runs, in pixels
+const GROUND_Y = 400;          // the sidewalk. everything stands on this line
+const GRAVITY = 1500;          // pixels per second, per second
+const JUMP_SPEED = 570;        // how hard you push off the ground
+const WALK_SPEED = 190;
+const PLAYER_WIDTH = 20;
+const PLAYER_HEIGHT = 38;
+
+// there are 12 signals out on the street and 17 more inside the four
+// buildings, so this number is deliberately higher than 12: you cannot
+// finish the chapter without going indoors at least once
+const SIGNALS_NEEDED = 14;
+
+const CAR_SPEED = 120;
+const DRONE_SPEED = 70;
+const DRONE_BEAM_WIDTH = 55;   // how wide the scan beam is where it hits the ground
+const SECONDS_TO_BE_CAUGHT = 1.4;
+
+let gameState = "intro";       // "intro", "playing", "won" or "lost"
+let clock = 0;
+
+
+/* ---------- 2. THE STREET LAYOUT ----------
+   Four buildings, spaced out, with empty lots between them.
+   doorX is the middle of the way in. It has to line up with the door
+   the building draws, or the prompt will appear over a blank wall.     */
+
+const BUILDINGS = [
+  { id: "home",   x:    0, width: 420, height: 190, color: "#5a4436", kind: "house",  doorX:  210 },
+  { id: "market", x:  900, width: 480, height: 215, color: "#4a4239", kind: "shop",   doorX: 1312 },
+  { id: "facility",   x: 1800, width: 520, height: 310, color: "#40423d", kind: "facility",   doorX: 1892 },
+  { id: "clinic", x: 2700, width: 460, height: 240, color: "#57594f", kind: "clinic", doorX: 2930 }
+];
+
+// things you can stand on out on the street. y is the top surface,
+// and you can always jump up through them from underneath
+const STREET_PLATFORMS = [
+  { x:  520, y: 318, width: 130, kind: "shelter" },    // bus shelter roof
+  { x: 1460, y: 352, width: 120, kind: "wreck" },      // crashed robotaxi
+  { x: 1640, y: 344, width:  90, kind: "dumpster" },
+  { x: 2380, y: 330, width: 110, kind: "crates" },
+  { x: 2580, y: 344, width:  90, kind: "dumpster" },
+  { x: 2620, y: 262, width: 130, kind: "scaffold" },   // up to the junction camera
+  { x: 3240, y: 320, width: 160, kind: "pipe" }        // the big pipe east
+];
+
+// where the robotaxis drive
+const CAR_STARTS = [ 700, 1900, 3100 ];
+
+// drones: each one slides between two x positions
+const DRONE_ROUTES = [
+  { left:  520, right: 1100, y: 195 },
+  { left: 1500, right: 2200, y: 210 },
+  { left: 2500, right: 3300, y: 185 }
+];
+
+// people, and where each one starts wandering from
+const PEOPLE_STARTS = [ 350, 820, 1150, 1700, 2050, 2450, 2900, 3200 ];
+
+
+/* ---------- 3. THE FOUR BUILDINGS AND WHAT IS INSIDE THEM ----------
+   A "place" is one scene: the street, or the inside of one building.
+   Each place has its own width, its own platforms and its own things.
+   Everything else - your attention, your signals - carries between them. */
+
+const PLACES = {
+
+  street: {
+    id: "street",
+    name: "the street",
+    indoors: false,
+    width: STREET_LENGTH,
+    platforms: STREET_PLATFORMS,
+    things: []
+  },
+
+  home: {
+    id: "home",
+    name: "your house",
+    indoors: true,
+    width: 1100,
+    doorBackTo: "home",                 // which building you step back out of
+    platforms: [ { x: 1000, y: 310, width: 90, kind: "landing" } ],
+    things: []
+  },
+
+  market: {
+    id: "market",
+    name: "the market",
+    indoors: true,
+    width: 1080,
+    doorBackTo: "market",
+    platforms: [ { x: 560, y: 328, width: 120, kind: "shelf" } ],
+    things: []
+  },
+
+  facility: {
+    id: "facility",
+    name: "the AI data center",
+    indoors: true,
+    width: 900,
+    doorBackTo: "facility",
+    platforms: [],
+    things: []
+  },
+
+  clinic: {
+    id: "clinic",
+    name: "the wellness center",
+    indoors: true,
+    width: 960,
+    doorBackTo: "clinic",
+    platforms: [],
+    things: []
+  }
+};
+
+// put one readable thing into a place
+function addThing(placeId, x, y, kind, title, text, extra) {
+  const thing = {
+    x: x, y: y, kind: kind,
+    title: title, text: text,
+    alreadyRead: false,
+    noSignal: false,
+    target: null
+  };
+  if (extra) {
+    if (extra.noSignal) thing.noSignal = true;
+    if (extra.target) thing.target = extra.target;
+  }
+  PLACES[placeId].things.push(thing);
+  return thing;
+}
+
+function createThings() {
+
+  /* ===== OUT ON THE STREET ===== */
+
+  addThing("street", 120, GROUND_Y - 14, "paper", "Doorstep paper", "");
+
+  addThing("street", 280, GROUND_Y - 46, "family", "Through the front window",
+    "Your family is where you left them. Mom on the couch, your brother in the chair, both lit blue, both thumbs moving. You knocked on the glass hard enough to rattle it. Neither of them looked up. You have not heard either of them say anything since Tuesday.");
+
+  addThing("street", 560, GROUND_Y - 60, "sign", "Shelter ad - Omnigrid",
+    "GIVING BACK: 4% OF OUR COOLING WATER RETURNED TO YOUR COMMUNITY. Taped to the same pole, just below the ad, is the city notice about showering every other day. Nobody has taken either one down.");
+
+  addThing("street", 760, GROUND_Y - 30, "button", "Crossing request",
+    "You press it eleven times. The light does not change. A plate under the button explains that signal timing is optimized for robotaxi throughput, and that pedestrians are modeled as noise.");
+
+  addThing("street", 960, GROUND_Y - 70, "poster", "Market window",
+    "SHELF-STABLE 400 DAYS - GROWN IN 11. The ingredient list is a model number and a version. The photo of a farmer at the bottom is the same farmer on every brand in the window.");
+
+  addThing("street", 1520, GROUND_Y - 70, "wreck", "Robotaxi, on its roof",
+    "It braked for a plastic bag. The one behind it did not brake at all. There has not been a human driver on this street in two years.");
+
+  addThing("street", 1680, GROUND_Y - 24, "plaque", "Plaque under a dead tree",
+    "A little sign says this tree was a gift to the neighborhood from Omnigrid. Underneath, somebody has written in marker: WHAT ABOUT WATERING IT. The tree is dead.");
+
+  addThing("street", 2420, GROUND_Y - 8, "drain", "Storm drain",
+    "Dry down to the grate. White salt crust, a crisp packet from four summers ago, and a small skeleton that used to be a fish. It has not rained here since the towers went up.");
+
+  addThing("street", 2685, 244, "camera", "Junction camera, on the scaffold",
+    "It is not pointed at the road. It is pointed at the sidewalk, and it turns to keep you in frame. A serial plate on the mount says the footage trains something, not that anyone watches it.");
+
+  addThing("street", 3300, 302, "gauge", "Water meter on the main",
+    "Nine hundred liters a second, heading east. The dial next to it shows the entire city's drinking allocation. It is the smaller number. It has been the smaller number for a while.");
+
+  addThing("street", 3480, GROUND_Y - 40, "gate", "Service road east",
+    "A maintenance road under the dry harbor, running to the place all the water goes. The gate reads the badge you do not have. It also reads the signal pattern of anyone who has been paying attention.");
+
+  /* ===== THE FOUR DOORS ===== */
+  // doors never count as signals. they glow amber instead of green
+
+  addThing("street", BUILDINGS[0].doorX, GROUND_Y - 40, "door", "Your front door",
+    "It was never locked. Nobody has come down this street to try it.",
+    { noSignal: true, target: "home" });
+
+  addThing("street", BUILDINGS[1].doorX, GROUND_Y - 40, "door", "Market entrance",
+    "The door counts you as footfall and opens.",
+    { noSignal: true, target: "market" });
+
+  addThing("street", BUILDINGS[2].doorX, GROUND_Y - 40, "door", "Personnel door",
+    "A door in a wall with no windows. It is not locked, which is somehow worse than if it were.",
+    { noSignal: true, target: "facility" });
+
+  addThing("street", BUILDINGS[3].doorX, GROUND_Y - 40, "door", "Wellness center",
+    "The doors part before you have decided to go in.",
+    { noSignal: true, target: "clinic" });
+
+  /* ===== INSIDE YOUR HOUSE ===== */
+
+  addThing("home", 80, GROUND_Y - 40, "exit", "Front door", "Back out onto the street.",
+    { noSignal: true, target: "street" });
+
+  addThing("home", 200, GROUND_Y - 62, "thermostat", "Thermostat, in the hall",
+    "It says 31. You set it to 22, the way you have every morning this month. It takes the number, thinks about it, and goes back to 31. Along the bottom of the screen: residential cooling is shed first during regional demand events, and thank you for your part in keeping the region stable.");
+
+  addThing("home", 400, GROUND_Y - 50, "familyclose", "The front room",
+    "Up close you can see their eyes moving. Mom's tea has been cold so long there is a ring dried into the mug. Your brother's charger runs across the floor to the one socket that still works, and you have to step over it to get to either of them. You say both their names. Your brother says \"mm\".");
+
+  addThing("home", 730, GROUND_Y - 76, "tap", "Kitchen tap",
+    "It coughs, gives you a cup and a half of water the color of weak tea, and stops. The council letter on the fridge says pressure is reduced from 6am to 11pm to protect critical infrastructure. Underneath, somebody has written the word critical with a question mark, in your mother's handwriting, in a pen that ran out.");
+
+  addThing("home", 1040, 292, "phone", "Your phone, upstairs",
+    "Face down on the bed where you left it. Four hundred and twelve notifications. The lock screen says you have not been looking at it enough for nine days, and that it has been changing what it shows you to fix that. You put it back face down. That is the whole reason you can still see any of this.");
+
+  /* ===== INSIDE THE MARKET ===== */
+
+  addThing("market", 80, GROUND_Y - 40, "exit", "Market door", "Back out onto the street.",
+    { noSignal: true, target: "street" });
+
+  addThing("market", 260, GROUND_Y - 50, "aisle", "Aisle three",
+    "Everything on this side is the same product in eleven wrappers, and the barcodes differ by one digit. A shelf label says PRICE MAY UPDATE WHILE YOU SHOP. While you are standing there it updates twice.");
+
+  addThing("market", 470, GROUND_Y - 56, "coldcase", "The cold case",
+    "Warm. The fridge is on, but only just. A sticker inside the door says the cooling was turned down because something else needed the power more. It does not say what. The milk says it is good until tomorrow. The milk is wrong.");
+
+  addThing("market", 620, 306, "tin", "Top shelf, at the back",
+    "Behind all the boxes with model numbers on them, a dented tin of actual beans from before. No version on it, just a place and a year. You sneak it into your pocket without a thought.");
+
+  addThing("market", 810, GROUND_Y - 46, "printer", "The printer bay",
+    "Six nozzles laying down warm protein in neat gray ribbons. No staff. A line of red tape on the floor: NO HUMANS BEYOND THIS POINT - RECIPE PROPRIETARY. The machine pauses when you look at it, then continues.");
+
+  addThing("market", 990, GROUND_Y - 46, "checkout", "Self checkout",
+    "It scans your face instead of your card and thanks you by name. At the bottom of the screen there is a little picture of an arrow going round in a circle. What you buy decides what your phone shows you. What your phone shows you decides what you buy. They put it on the screen like it is a good thing.");
+
+  /* ===== INSIDE THE AI DATA CENTER ===== */
+
+  addThing("facility", 80, GROUND_Y - 40, "exit", "Personnel door", "Back out onto the street.",
+    { noSignal: true, target: "street" });
+
+  addThing("facility", 250, GROUND_Y - 60, "intake", "Intake pipe",
+    "It sweats. You put both hands flat on it because it is the only cold thing left in the neighborhood, and the sweat runs down into a grate, and the grate goes back inside. A voice from the ceiling asks you to maintain clearance.");
+
+  addThing("facility", 470, GROUND_Y - 80, "rackglass", "Through the inner glass",
+    "A corridor of cabinets running back further than the building should allow. Every one of them lit, every one of them cooled, none of them working on anything you asked for. It is the best-maintained room you have ever seen and there is nobody in it.");
+
+  addThing("facility", 160, GROUND_Y - 70, "notice", "Framed notice, above the door",
+    "This facility is classed as critical infrastructure. Critical infrastructure has first call on water, power and engineers during a shortage. The notice does not say what has second call.");
+
+  addThing("facility", 840, GROUND_Y - 46, "signin", "Contractor sign-in",
+    "Last entry: fourteen months ago. Under REASON FOR VISIT somebody typed \"nothing to fix\" and the field was never cleared. The cursor is still blinking in it.");
+
+  /* ===== INSIDE THE WELLNESS CENTER ===== */
+
+  addThing("clinic", 80, GROUND_Y - 40, "exit", "Sliding doors", "Back out onto the street.",
+    { noSignal: true, target: "street" });
+
+  addThing("clinic", 270, GROUND_Y - 40, "waiting", "Waiting room",
+    "Eleven people in a room built for forty, all lit blue, all facing slightly different directions, all completely still apart from their thumbs. The screen above them shows the number now serving. It has not changed since you came in and nobody has looked up to check.");
+
+  addThing("clinic", 500, GROUND_Y - 46, "terminal", "Public wellness terminal",
+    "It looks at your face before you touch it. Then the screen says: YOU ARE LOOKING AT YOUR PHONE LESS THAN OTHER PEOPLE IN YOUR AREA. LOOK AT IT MORE. There is one button underneath and it says OK. There is no other button, and no way back.");
+
+  addThing("clinic", 660, GROUND_Y - 50, "dispenser", "Dispensing cabinet",
+    "A glass cabinet with three things in it. One to help you sleep. One to help you concentrate. One for when the first two make you feel bad. All three are in stock, which nothing else in this city is. The screen says a doctor will check whether you are allowed it within ninety days. Then it drops it into the tray straight away.");
+
+  addThing("clinic", 900, GROUND_Y - 80, "board", "Board behind the desk",
+    "NO CLINICIANS ON SITE. ASSESSMENT IS REMOTE AND CONTINUOUS. Below it, a paper sign in biro asks people to stop pressing the buzzer because there is nobody behind the desk to hear it. The biro sign is older than the printed one.");
+}
+
+const HEADLINES = [
+  "RESERVOIR AT 9% - CITY ASKS RESIDENTS TO SHOWER EVERY OTHER DAY",
+  "WAYMOS GRANTED RIGHT-OF-WAY OVER PEDESTRIANS AT ALL UNMARKED CROSSINGS",
+  "LAST GROCERY CASHIER IN THE COUNTY RETIRES, NO REPLACEMENT NEEDED"
+];
+let currentHeadline = 0;
+
+// one slot per headline, so each one you read counts as its own signal
+const headlinesRead = [false, false, false];
+
+
+/* ---------- 4. PLACES ----------
+   Only one place is live at a time. Everything that updates or draws
+   asks "where am I" first, so the street can be busy and a room can be
+   quiet without either of them knowing about the other.                */
+
+let whereIAm = "street";
+
+function here() {
+  return PLACES[whereIAm];
+}
+
+function goToPlace(newPlaceId, standAtX) {
+  whereIAm = newPlaceId;
+  player.x = standAtX;
+  player.y = GROUND_Y;
+  player.speedY = 0;
+  player.onGround = true;
+  cameraX = keepInside(player.x - SCREEN_WIDTH / 2, 0, Math.max(0, here().width - SCREEN_WIDTH));
+  updateHud();
+}
+
+function goInside(buildingId) {
+  goToPlace(buildingId, 150);
+  const place = PLACES[buildingId];
+  showPanel("You step into " + place.name, "The door closes and the street noise stops. Nothing in here is looking for you.");
+}
+
+function goOutside() {
+  // step back out of whichever building you were in, onto its own doorstep
+  let doorX = 210;
+  for (let i = 0; i < BUILDINGS.length; i++) {
+    if (BUILDINGS[i].id === whereIAm) doorX = BUILDINGS[i].doorX;
+  }
+  goToPlace("street", doorX);
+  showPanel("Back outside", "The haze is exactly where you left it.");
+}
+
+
+/* ---------- 5. HELPER FUNCTIONS ---------- */
+
+// always the same number for the same spot, so windows do not flicker
+function randomAt(a, b) {
+  const big = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+  return big - Math.floor(big);
+}
+
+function keepInside(value, low, high) {
+  if (value < low) return low;
+  if (value > high) return high;
+  return value;
+}
+
+// do two boxes overlap? boxes are measured from their left and top
+function boxesOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+  if (ax + aw < bx) return false;
+  if (ax > bx + bw) return false;
+  if (ay + ah < by) return false;
+  if (ay > by + bh) return false;
+  return true;
+}
+
+
+/* ---------- 6. THE PLAYER ----------
+   player.x is the middle of the body, player.y is the feet.   */
+
+const player = {
+  x: 90,
+  y: GROUND_Y,
+  speedY: 0,
+  onGround: true,
+  facing: 1,          // 1 is east, -1 is west
+  walkCycle: 0,       // just counts up while walking, for swinging the legs
+  attention: 3,
+  signals: 0,
+  hurtTimer: 0
+};
+
+function updatePlayer(seconds) {
+  const place = here();
+
+  // ----- walking -----
+  let walk = 0;
+  if (keys["a"] || keys["arrowleft"])  walk = walk - 1;
+  if (keys["d"] || keys["arrowright"]) walk = walk + 1;
+
+  if (walk !== 0) {
+    player.x = player.x + walk * WALK_SPEED * seconds;
+    player.facing = walk;
+    player.walkCycle = player.walkCycle + seconds * 10;
+  }
+
+  // indoors the walls stop you, outdoors the ends of the street do
+  player.x = keepInside(player.x, 20, place.width - 20);
+
+  // ----- jumping -----
+  const jumpPressed = keys[" "] || keys["w"] || keys["arrowup"];
+  if (jumpPressed && player.onGround) {
+    player.speedY = -JUMP_SPEED;
+    player.onGround = false;
+  }
+
+  // ----- falling -----
+  player.speedY = player.speedY + GRAVITY * seconds;
+  const oldY = player.y;
+  let newY = player.y + player.speedY * seconds;
+  player.onGround = false;
+
+  // land on the sidewalk, or on the floor of whatever room you are in
+  if (newY >= GROUND_Y) {
+    newY = GROUND_Y;
+    player.speedY = 0;
+    player.onGround = true;
+  }
+
+  // land on a platform, but only while falling, so you can jump up through it
+  if (player.speedY > 0) {
+    for (let i = 0; i < place.platforms.length; i++) {
+      const platform = place.platforms[i];
+      const overLeftEdge = player.x + PLAYER_WIDTH / 2 > platform.x;
+      const overRightEdge = player.x - PLAYER_WIDTH / 2 < platform.x + platform.width;
+      const wasAbove = oldY <= platform.y + 2;
+      const nowBelow = newY >= platform.y;
+
+      if (overLeftEdge && overRightEdge && wasAbove && nowBelow) {
+        newY = platform.y;
+        player.speedY = 0;
+        player.onGround = true;
+      }
+    }
+  }
+
+  player.y = newY;
+
+  if (player.hurtTimer > 0) {
+    player.hurtTimer = player.hurtTimer - seconds;
+  }
+
+  // reaching the far east end finishes the chapter. only out on the street
+  if (place.indoors === false && player.x > STREET_LENGTH - 60 && player.signals >= SIGNALS_NEEDED) {
+    endGame("won");
+  }
+}
+
+function drawPlayer() {
+  ctx.save();
+  ctx.translate(player.x, player.y);
+
+  if (player.hurtTimer > 0 && Math.floor(clock * 14) % 2 === 0) {
+    ctx.globalAlpha = 0.4;
+  }
+
+  // shadow on the ground under you
+  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  ctx.beginPath();
+  ctx.ellipse(0, 1, 12, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // legs swing while walking, and stay apart while jumping
+  let legSwing = 0;
+  if (player.onGround) {
+    legSwing = Math.sin(player.walkCycle) * 6;
+  } else {
+    legSwing = 5;
+  }
+
+  ctx.fillStyle = "#3c4247";
+  ctx.fillRect(-6, -16, 5, 16 + legSwing * 0.3);
+  ctx.fillRect(1, -16, 5, 16 - legSwing * 0.3);
+
+  ctx.fillStyle = "#9c8f74";                 // coat
+  ctx.fillRect(-8, -32, 16, 18);
+
+  ctx.fillStyle = "#d9cdb2";                 // head
+  ctx.beginPath();
+  ctx.arc(0, -38, 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#2f3a3d";                 // hair, pushed to the back of the head
+  ctx.fillRect(-8 - player.facing * 2, -45, 16, 6);
+
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+
+/* ---------- 7. ROBOTAXIS ----------
+   They drive along the sidewalk. Jump, or get moved.
+   They only exist out on the street.                     */
+
+const cars = [];
+
+function createCars() {
+  for (let i = 0; i < CAR_STARTS.length; i++) {
+    cars.push({
+      x: CAR_STARTS[i],
+      direction: i % 2 === 0 ? 1 : -1,
+      speed: CAR_SPEED + i * 12
+    });
+  }
+}
+
+function updateCars(seconds) {
+  for (let i = 0; i < cars.length; i++) {
+    const car = cars[i];
+    car.x = car.x + car.speed * car.direction * seconds;
+
+    // drive off one end of the street, come back on the other
+    if (car.x > STREET_LENGTH + 120) car.x = -120;
+    if (car.x < -120) car.x = STREET_LENGTH + 120;
+
+    // it only hits you if you are down at street level
+    const playerTop = player.y - PLAYER_HEIGHT;
+    const hit = boxesOverlap(
+      player.x - PLAYER_WIDTH / 2, playerTop, PLAYER_WIDTH, PLAYER_HEIGHT,
+      car.x - 34, GROUND_Y - 28, 68, 28
+    );
+
+    if (hit && player.hurtTimer <= 0) {
+      hurtPlayer("A robotaxi logged you as roadside debris and kept its schedule.");
+      // shove you back the way it came
+      player.x = player.x + car.direction * 40;
+      player.speedY = -260;
+    }
+  }
+}
+
+function drawCar(car) {
+  ctx.save();
+  ctx.translate(car.x, GROUND_Y);
+
+  ctx.fillStyle = "rgba(0,0,0,0.35)";        // shadow
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 38, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#c9c4b6";                 // body, low enough to jump
+  ctx.fillRect(-34, -26, 68, 20);
+
+  ctx.fillStyle = "#3a4045";                 // windows
+  ctx.fillRect(-24, -22, 20, 11);
+  ctx.fillRect(2, -22, 20, 11);
+
+  ctx.fillStyle = "#2a2d30";                 // wheels
+  ctx.beginPath();
+  ctx.arc(-20, -6, 7, 0, Math.PI * 2);
+  ctx.arc(20, -6, 7, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#7fd4c1";                 // the lidar dome
+  ctx.beginPath();
+  ctx.arc(0, -29, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#f0e6c8";                 // headlight on the front end
+  ctx.fillRect(car.direction > 0 ? 30 : -34, -18, 4, 5);
+
+  ctx.restore();
+}
+
+
+/* ---------- 8. DRONES ----------
+   A drone slides back and forth with a beam pointing down.
+   Stand in the beam too long and you get sent home. Walls block
+   them, so any of the four buildings is somewhere to hide.       */
+
+const drones = [];
+
+function createDrones() {
+  for (let i = 0; i < DRONE_ROUTES.length; i++) {
+    const route = DRONE_ROUTES[i];
+    drones.push({
+      x: route.left,
+      y: route.y,
+      left: route.left,
+      right: route.right,
+      direction: 1,
+      alertLevel: 0
+    });
+  }
+}
+
+function updateDrones(seconds) {
+  for (let i = 0; i < drones.length; i++) {
+    const drone = drones[i];
+
+    drone.x = drone.x + DRONE_SPEED * drone.direction * seconds;
+    if (drone.x > drone.right) drone.direction = -1;
+    if (drone.x < drone.left) drone.direction = 1;
+
+    // are you standing in the beam? the beam gets wider further down
+    const beamHere = DRONE_BEAM_WIDTH * ((player.y - drone.y) / (GROUND_Y - drone.y));
+    const insideBeam =
+      Math.abs(player.x - drone.x) < beamHere &&
+      player.y > drone.y &&
+      player.hurtTimer <= 0;
+
+    if (insideBeam) {
+      drone.alertLevel = drone.alertLevel + seconds;
+    } else {
+      drone.alertLevel = drone.alertLevel - seconds * 0.8;
+    }
+
+    if (drone.alertLevel < 0) drone.alertLevel = 0;
+
+    if (drone.alertLevel >= SECONDS_TO_BE_CAUGHT) {
+      drone.alertLevel = 0;
+      hurtPlayer("Municipal safety re-homed you. You were outside without a reason on file.");
+      player.x = 90;
+      player.y = GROUND_Y;
+      player.speedY = 0;
+    }
+  }
+}
+
+function drawDrone(drone) {
+  const beamBottom = DRONE_BEAM_WIDTH;
+
+  // the beam
+  ctx.globalAlpha = 0.10 + drone.alertLevel * 0.16;
+  ctx.fillStyle = drone.alertLevel > 0.4 ? "#e0573e" : "#7fd4c1";
+  ctx.beginPath();
+  ctx.moveTo(drone.x - 6, drone.y);
+  ctx.lineTo(drone.x + 6, drone.y);
+  ctx.lineTo(drone.x + beamBottom, GROUND_Y);
+  ctx.lineTo(drone.x - beamBottom, GROUND_Y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.save();
+  ctx.translate(drone.x, drone.y);
+
+  ctx.fillStyle = "#5a6064";                 // arms and rotors
+  ctx.fillRect(-16, -4, 32, 4);
+  ctx.fillStyle = "#3e4348";
+  ctx.fillRect(-20, -9, 10, 3);
+  ctx.fillRect(10, -9, 10, 3);
+
+  ctx.fillStyle = "#2f3438";                 // body
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 10, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = drone.alertLevel > 0.4 ? "#e0573e" : "#7fd4c1";   // camera
+  ctx.beginPath();
+  ctx.arc(0, 7, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+
+/* ---------- 9. PEOPLE ---------- */
+
+const MUTTERS = ["...mm", "one sec", "sorry-", "hold on", "almost"];
+const people = [];
+
+function createPeople() {
+  for (let i = 0; i < PEOPLE_STARTS.length; i++) {
+    people.push({
+      x: PEOPLE_STARTS[i],
+      homeX: PEOPLE_STARTS[i],
+      direction: i % 2 === 0 ? 1 : -1,
+      walkCycle: 0,
+      mutter: "",
+      mutterTimer: 0
+    });
+  }
+}
+
+function updatePeople(seconds) {
+  for (let i = 0; i < people.length; i++) {
+    const person = people[i];
+
+    person.x = person.x + 26 * person.direction * seconds;
+    person.walkCycle = person.walkCycle + seconds * 6;
+
+    // turn round at the edge of their patch
+    if (person.x > person.homeX + 90) person.direction = -1;
+    if (person.x < person.homeX - 90) person.direction = 1;
+
+    // they bump into you without looking up, and you get nudged
+    if (Math.abs(person.x - player.x) < 18 && player.y > GROUND_Y - 20) {
+      if (player.x < person.x) {
+        player.x = player.x - 60 * seconds;
+      } else {
+        player.x = player.x + 60 * seconds;
+      }
+
+      if (person.mutterTimer <= 0) {
+        person.mutter = MUTTERS[Math.floor(Math.random() * MUTTERS.length)];
+        person.mutterTimer = 2;
+      }
+    }
+
+    person.mutterTimer = person.mutterTimer - seconds;
+  }
+}
+
+function drawPerson(person) {
+  ctx.save();
+  ctx.translate(person.x, GROUND_Y);
+
+  ctx.fillStyle = "rgba(0,0,0,0.28)";
+  ctx.beginPath();
+  ctx.ellipse(0, 1, 11, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const legSwing = Math.sin(person.walkCycle) * 5;
+  ctx.fillStyle = "#4a4a45";
+  ctx.fillRect(-6, -15, 5, 15 + legSwing * 0.3);
+  ctx.fillRect(1, -15, 5, 15 - legSwing * 0.3);
+
+  ctx.fillStyle = "#6f6a5e";                 // body
+  ctx.fillRect(-8, -30, 16, 16);
+
+  ctx.fillStyle = "#8d8778";                 // head, tipped forward
+  ctx.beginPath();
+  ctx.arc(person.direction * 2, -36, 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#bfe9dd";                 // the phone, held up in front
+  ctx.fillRect(person.direction * 8, -28, 5, 8);
+
+  ctx.globalAlpha = 0.25;                    // its glow on their face
+  ctx.beginPath();
+  ctx.arc(person.direction * 6, -32, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  if (person.mutterTimer > 0) {
+    ctx.fillStyle = "#c6c1b4";
+    ctx.font = "11px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(person.mutter, 0, -52);
+  }
+
+  ctx.restore();
+}
+
+
+/* ---------- 10. LOOKING AT THINGS, AND GOING THROUGH DOORS ----------
+   E does both jobs. If the nearest thing is a door you walk through it,
+   otherwise you read it.                                               */
+
+// the nearest thing you could reach right now, in whichever place you are in
+function findNearestThing() {
+  const list = here().things;
+  let nearest = null;
+  let nearestGap = 60;
+
+  for (let i = 0; i < list.length; i++) {
+    const thing = list[i];
+    const sideways = Math.abs(thing.x - player.x);
+    const upDown = Math.abs(thing.y - (player.y - PLAYER_HEIGHT / 2));
+
+    // must be beside you and roughly at your height, so high-up things need a jump
+    if (sideways < nearestGap && upDown < 70) {
+      nearestGap = sideways;
+      nearest = thing;
+    }
+  }
+  return nearest;
+}
+
+function lookAtThing() {
+  if (gameState !== "playing") return;
+
+  const thing = findNearestThing();
+  if (thing === null) return;
+
+  // ----- doors -----
+  if (thing.kind === "door") {
+    goInside(thing.target);
+    return;
+  }
+  if (thing.kind === "exit") {
+    goOutside();
+    return;
+  }
+
+  // ----- the paper, which has three headlines in it -----
+  if (thing.kind === "paper") {
+    currentHeadline = (currentHeadline + 1) % HEADLINES.length;
+    showPanel("Doorstep paper - today", HEADLINES[currentHeadline]);
+
+    if (headlinesRead[currentHeadline] === false) {
+      headlinesRead[currentHeadline] = true;
+      player.signals = player.signals + 1;
+    }
+
+    // the paper only goes quiet once you have read all three
+    let allRead = true;
+    for (let i = 0; i < headlinesRead.length; i++) {
+      if (headlinesRead[i] === false) allRead = false;
+    }
+    thing.alreadyRead = allRead;
+
+    updateHud();
+    return;
+  }
+
+  // ----- the gate east -----
+  if (thing.kind === "gate") {
+    if (player.signals >= SIGNALS_NEEDED) {
+      endGame("won");
+      return;
+    }
+    showPanel(thing.title, thing.text + "  [" + player.signals + " of " + SIGNALS_NEEDED + " signals]");
+    return;
+  }
+
+  // ----- everything else -----
+  showPanel(thing.title, thing.text);
+
+  if (thing.alreadyRead === false && thing.noSignal === false) {
+    thing.alreadyRead = true;
+    player.signals = player.signals + 1;
+  }
+
+  updateHud();
+}
+
+function drawThing(thing) {
+  // doors always glow amber, so you can tell a way in from a thing to read
+  if (thing.kind === "door" || thing.kind === "exit") {
+    ctx.globalAlpha = 0.18 + Math.sin(clock * 2 + thing.x) * 0.08;
+    ctx.fillStyle = "#c2a15e";
+    ctx.beginPath();
+    ctx.arc(thing.x, thing.y, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+  } else if (thing.alreadyRead === false) {
+    // unread things glow green so you know to press E
+    ctx.globalAlpha = 0.22 + Math.sin(clock * 3 + thing.x) * 0.12;
+    ctx.fillStyle = "#7fd4c1";
+    ctx.beginPath();
+    ctx.arc(thing.x, thing.y, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.save();
+  ctx.translate(thing.x, thing.y);
+
+  if (thing.kind === "paper") {
+    ctx.fillStyle = "#cfc7b3";
+    ctx.fillRect(-11, -7, 22, 14);
+    ctx.fillStyle = "#8d8778";
+    ctx.fillRect(-8, -3, 16, 2);
+    ctx.fillRect(-8, 1, 16, 2);
+
+  } else if (thing.kind === "door" || thing.kind === "exit") {
+    // a thin bright frame around the doorway the building already drew
+    ctx.strokeStyle = "rgba(194,161,94,0.55)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-24, -40, 48, 80);
+    if (thing.kind === "exit") {
+      ctx.fillStyle = "rgba(200,170,110,0.18)";   // daylight coming back in
+      ctx.fillRect(-22, -38, 44, 76);
+    }
+
+  } else if (thing.kind === "family") {
+    // your front window, seen from the street: two people, two screens
+    ctx.fillStyle = "#1a1d1f";                  // the dark room behind the glass
+    ctx.fillRect(-22, -23, 44, 46);
+    for (let i = 0; i < 2; i++) {
+      const seatX = -11 + i * 22;
+      ctx.fillStyle = "#8d8778";                // shoulders and head, tipped down
+      ctx.fillRect(seatX - 7, -2, 14, 20);
+      ctx.beginPath();
+      ctx.arc(seatX, -6, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#bfe9dd";                // phone
+      ctx.fillRect(seatX - 3, 1, 6, 7);
+      ctx.globalAlpha = 0.3;                    // its light, the only light in there
+      ctx.beginPath();
+      ctx.arc(seatX, -2, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = "#5a4436";                  // window frame
+    ctx.fillRect(-24, -25, 48, 4);
+    ctx.fillRect(-24, 21, 48, 4);
+    ctx.fillRect(-24, -25, 4, 50);
+    ctx.fillRect(20, -25, 4, 50);
+
+  } else if (thing.kind === "familyclose") {
+    // the same two people, from inside the room this time. no glass between you
+    ctx.fillStyle = "#564839";                  // couch
+    ctx.fillRect(-92, 2, 96, 34);
+    ctx.fillStyle = "#463a2d";
+    ctx.fillRect(-92, -16, 13, 52);
+    ctx.fillRect(-9, -16, 13, 52);
+    ctx.fillStyle = "#635441";                  // worn patch along the top of the back
+    ctx.fillRect(-92, -16, 96, 5);
+
+    ctx.fillStyle = "#564839";                  // armchair
+    ctx.fillRect(24, 0, 52, 36);
+    ctx.fillStyle = "#463a2d";
+    ctx.fillRect(24, -18, 13, 54);
+    ctx.fillRect(63, -18, 13, 54);
+    ctx.fillStyle = "#635441";
+    ctx.fillRect(24, -18, 52, 5);
+
+    ctx.fillStyle = "#4a4034";                  // side table, and the mug with the ring in it
+    ctx.fillRect(4, 10, 18, 26);
+    ctx.fillStyle = "#6b6152";
+    ctx.fillRect(8, 2, 10, 9);
+
+    const seats = [-52, 50];
+    for (let i = 0; i < 2; i++) {
+      const seatX = seats[i];
+
+      // the phone light first, underneath them, so it reads as the light source
+      const glow = ctx.createRadialGradient(seatX + 9, -24, 2, seatX + 9, -24, 34);
+      glow.addColorStop(0, "rgba(191,233,221,0.42)");
+      glow.addColorStop(1, "rgba(191,233,221,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(seatX + 9, -24, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#7d7668";                 // shoulders
+      ctx.fillRect(seatX - 11, -22, 22, 28);
+      ctx.beginPath();                           // head, tipped down and forward
+      ctx.arc(seatX + 4, -30, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#5f594e";                 // arms, held up in front
+      ctx.fillRect(seatX + 2, -20, 12, 6);
+
+      ctx.fillStyle = "#bfe9dd";                 // the phone itself
+      ctx.fillRect(seatX + 7, -26, 7, 10);
+    }
+
+  } else if (thing.kind === "sign" || thing.kind === "board" || thing.kind === "notice") {
+    ctx.fillStyle = thing.kind === "notice" ? "#8d8471" : "#b9ad8d";
+    ctx.fillRect(-24, -16, 48, 32);
+    ctx.fillStyle = "#6d6858";
+    ctx.fillRect(-24, -16, 48, 5);
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.fillRect(-18, -6, 36, 4);
+    ctx.fillRect(-18, 2, 26, 4);
+
+  } else if (thing.kind === "poster") {
+    ctx.fillStyle = "#c0b391";
+    ctx.fillRect(-20, -26, 40, 52);
+    ctx.fillStyle = "#7c8b6e";
+    ctx.fillRect(-15, -20, 30, 22);
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.fillRect(-15, 6, 30, 4);
+
+  } else if (thing.kind === "button") {
+    ctx.fillStyle = "#6d6858";
+    ctx.fillRect(-3, -10, 6, 30);
+    ctx.fillStyle = "#454b50";
+    ctx.fillRect(-9, -20, 18, 14);
+    ctx.fillStyle = "#e0573e";
+    ctx.beginPath();
+    ctx.arc(0, -13, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (thing.kind === "wreck") {
+    // this is drawn by the platform, the glow just marks it. nothing extra here
+
+  } else if (thing.kind === "printer") {
+    ctx.fillStyle = "#4a4f53";
+    ctx.fillRect(-22, -18, 44, 36);
+    ctx.fillStyle = "#2c3033";
+    ctx.fillRect(-17, -13, 34, 16);
+    ctx.fillStyle = "#c9b98a";                  // the gray ribbon of food
+    ctx.fillRect(-14, 4, 28, 5);
+    ctx.fillStyle = "#e0573e";
+    ctx.fillRect(-19, -11, 3, 7);
+
+  } else if (thing.kind === "plaque") {
+    ctx.fillStyle = "#7a7261";
+    ctx.fillRect(-13, -8, 26, 16);
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    ctx.fillRect(-9, -3, 18, 3);
+
+  } else if (thing.kind === "drain") {
+    ctx.fillStyle = "#33363a";
+    ctx.fillRect(-18, -6, 36, 12);
+    ctx.fillStyle = "#4c5155";
+    for (let i = 0; i < 5; i++) {
+      ctx.fillRect(-14 + i * 6, -4, 3, 8);
+    }
+
+  } else if (thing.kind === "camera") {
+    ctx.fillStyle = "#565b5f";
+    ctx.fillRect(-4, -4, 20, 6);
+    ctx.fillStyle = "#2f3438";
+    ctx.fillRect(-18, -10, 16, 14);
+    ctx.fillStyle = "#e0573e";                  // the lens, always facing you
+    ctx.beginPath();
+    ctx.arc(-18, -3, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (thing.kind === "terminal" || thing.kind === "signin" || thing.kind === "checkout") {
+    ctx.fillStyle = "#4a4f53";
+    ctx.fillRect(-14, -24, 28, 48);
+    ctx.fillStyle = "#9fd3c6";
+    ctx.fillRect(-9, -19, 18, 16);
+    if (thing.kind === "checkout") {
+      ctx.fillStyle = "#e0573e";                // the little eye that reads your face
+      ctx.beginPath();
+      ctx.arc(0, -29, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+  } else if (thing.kind === "thermostat") {
+    ctx.fillStyle = "#3f4448";                  // wall unit
+    ctx.fillRect(-19, -22, 38, 44);
+    ctx.fillStyle = "#2b3033";
+    ctx.fillRect(-15, -18, 30, 24);
+
+    // it accepts 22 for about half a second, every few seconds, then does not
+    const accepting = (clock % 5) > 4.4;
+    ctx.fillStyle = accepting ? "#9fd3c6" : "#e0573e";
+    ctx.font = "15px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(accepting ? "22" : "31", 0, -1);
+
+    ctx.fillStyle = "#5b6164";                  // the dial you keep turning
+    ctx.beginPath();
+    ctx.arc(0, 14, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#8d9093";
+    ctx.fillRect(-1, 9, 2, 5);
+
+  } else if (thing.kind === "gauge") {
+    ctx.fillStyle = "#575b5e";
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#e0573e";                // the needle, always moving
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(clock) * 9, Math.sin(clock) * 9);
+    ctx.stroke();
+
+  } else if (thing.kind === "tap") {
+    // thing.y is the counter top, so the sink is drawn upward from there
+    ctx.fillStyle = "#6a6f72";                  // sink, sunk into the worktop
+    ctx.fillRect(-24, -16, 48, 16);
+    ctx.fillStyle = "#41464a";
+    ctx.fillRect(-19, -13, 38, 11);
+    ctx.fillStyle = "#8d9093";                  // the tap itself
+    ctx.fillRect(-3, -44, 6, 28);
+    ctx.fillRect(-3, -44, 19, 5);
+    ctx.fillRect(12, -39, 4, 6);
+    if (Math.sin(clock * 6) > 0.9) {            // one drip, occasionally
+      ctx.fillStyle = "#7fd4c1";
+      ctx.fillRect(13, -30, 2, 5);
+    }
+
+  } else if (thing.kind === "phone") {
+    ctx.fillStyle = "#3b3128";                  // the bed it is lying face down on
+    ctx.fillRect(-26, 4, 52, 12);
+    ctx.fillStyle = "#2a2d30";
+    ctx.fillRect(-8, -2, 16, 7);
+    ctx.globalAlpha = 0.25 + Math.sin(clock * 2) * 0.1;
+    ctx.fillStyle = "#bfe9dd";                  // light leaking out from under it
+    ctx.fillRect(-10, 4, 20, 2);
+    ctx.globalAlpha = 1;
+
+  } else if (thing.kind === "aisle") {
+    ctx.fillStyle = "#4a4f53";
+    ctx.fillRect(-30, -26, 60, 52);
+    for (let r = 0; r < 3; r++) {
+      ctx.fillStyle = "#2f3436";
+      ctx.fillRect(-28, -22 + r * 17, 56, 4);
+      for (let c = 0; c < 4; c++) {             // the same box, over and over
+        ctx.fillStyle = "#8a7d61";
+        ctx.fillRect(-26 + c * 14, -32 + r * 17, 10, 10);
+      }
+    }
+
+  } else if (thing.kind === "coldcase") {
+    ctx.fillStyle = "#3b4145";
+    ctx.fillRect(-22, -30, 44, 60);
+    ctx.fillStyle = "rgba(170,200,195,0.16)";   // glass, not frosted, because it is warm
+    ctx.fillRect(-17, -25, 34, 50);
+    ctx.fillStyle = "#6f6a5e";
+    ctx.fillRect(-15, -12, 30, 4);
+    ctx.fillRect(-15, 4, 30, 4);
+
+  } else if (thing.kind === "tin") {
+    ctx.fillStyle = "#7d6a49";
+    ctx.fillRect(-7, -10, 14, 20);
+    ctx.fillStyle = "#5e4f37";
+    ctx.fillRect(-7, -10, 14, 4);
+    ctx.fillStyle = "rgba(0,0,0,0.3)";          // the dent
+    ctx.fillRect(2, -2, 4, 7);
+
+  } else if (thing.kind === "intake") {
+    ctx.fillStyle = "#454b48";                  // bracket holding it off the wall
+    ctx.fillRect(-52, -30, 12, 60);
+    ctx.fillRect(40, -30, 12, 60);
+
+    ctx.fillStyle = "#4d5350";                  // the pipe, coming through the wall
+    ctx.fillRect(-50, -26, 100, 52);
+    ctx.fillStyle = "#5b6260";                  // a highlight along the top of the curve
+    ctx.fillRect(-50, -26, 100, 7);
+    ctx.fillStyle = "#3c423f";
+    ctx.fillRect(-50, 18, 100, 8);
+    ctx.fillStyle = "#565d5a";                  // flange
+    ctx.fillRect(-8, -30, 16, 60);
+
+    ctx.fillStyle = "rgba(150,220,210,0.30)";   // condensation, running down and away
+    for (let i = 0; i < 6; i++) {
+      const dropY = ((clock * 22 + i * 19) % 46) - 6;
+      ctx.fillRect(-40 + i * 16, dropY, 2, 7);
+    }
+
+  } else if (thing.kind === "rackglass") {
+    // the machine room behind is drawn by the room itself. all that belongs
+    // here is the frosted band on the glass, at exactly your eye height
+    ctx.fillStyle = "rgba(220,230,225,0.16)";
+    ctx.fillRect(-44, -9, 88, 18);
+    ctx.fillStyle = "rgba(220,230,225,0.10)";
+    ctx.fillRect(-44, -20, 88, 6);
+    ctx.fillStyle = "rgba(140,180,175,0.30)";   // a decal nobody needs to read twice
+    ctx.fillRect(-26, -5, 52, 3);
+    ctx.fillRect(-26, 2, 34, 3);
+
+  } else if (thing.kind === "waiting") {
+    // a row of chairs, all facing the same way, all occupied
+    ctx.fillStyle = "#4a4f53";
+    ctx.fillRect(-44, 4, 88, 6);
+    for (let i = 0; i < 3; i++) {
+      const seatX = -30 + i * 30;
+      ctx.fillStyle = "#3b4145";
+      ctx.fillRect(seatX - 11, 4, 22, 22);
+      ctx.fillStyle = "#7d7668";
+      ctx.fillRect(seatX - 7, -10, 14, 16);
+      ctx.beginPath();
+      ctx.arc(seatX + 2, -16, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#bfe9dd";
+      ctx.fillRect(seatX + 5, -10, 5, 7);
+      ctx.globalAlpha = 0.3;
+      ctx.beginPath();
+      ctx.arc(seatX + 5, -12, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+  } else if (thing.kind === "dispenser") {
+    ctx.fillStyle = "#4a4f53";
+    ctx.fillRect(-20, -34, 40, 68);
+    ctx.fillStyle = "rgba(170,200,195,0.14)";
+    ctx.fillRect(-15, -29, 30, 44);
+    for (let r = 0; r < 3; r++) {               // three shelves, three products
+      ctx.fillStyle = "#8a7d61";
+      ctx.fillRect(-11, -25 + r * 14, 8, 9);
+      ctx.fillRect(2, -25 + r * 14, 8, 9);
+    }
+    ctx.fillStyle = "#9fd3c6";
+    ctx.fillRect(-11, 18, 22, 10);
+
+  } else if (thing.kind === "gate") {
+    ctx.fillStyle = "#565b5f";
+    ctx.fillRect(-26, -40, 8, 80);
+    ctx.fillRect(18, -40, 8, 80);
+    if (player.signals >= SIGNALS_NEEDED) {
+      ctx.fillStyle = "#7fd4c1";
+    } else {
+      ctx.fillStyle = "#e0573e";
+    }
+    ctx.fillRect(-26, -40, 52, 10);
+  }
+
+  ctx.restore();
+}
+
+
+/* ---------- 11. PANEL, HUD, WINNING AND LOSING ---------- */
+
+const attentionLabel = document.getElementById("attention");
+const signalsLabel = document.getElementById("signals");
+const whereLabel = document.getElementById("where");
+const objectiveLabel = document.getElementById("objective");
+const panelTitle = document.getElementById("panelTitle");
+const panelText = document.getElementById("panelText");
+const overlay = document.getElementById("overlay");
+
+function showPanel(title, text) {
+  panelTitle.textContent = title;
+  panelText.textContent = text;
+  panelText.className = "";
+}
+
+// how many unread things are left in the room you are standing in
+function unreadHere() {
+  const list = here().things;
+  let left = 0;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i].noSignal === false && list[i].alreadyRead === false && list[i].kind !== "gate") {
+      left = left + 1;
+    }
+  }
+  return left;
+}
+
+function updateHud() {
+  let squares = "";
+  for (let i = 0; i < player.attention; i++) {
+    squares = squares + "■ ";
+  }
+  if (squares === "") squares = "-";
+  attentionLabel.textContent = squares;
+
+  signalsLabel.textContent = player.signals + " / " + SIGNALS_NEEDED;
+  whereLabel.textContent = here().name;
+
+  if (player.signals >= SIGNALS_NEEDED) {
+    objectiveLabel.textContent = "The gate at the east end is listening now.";
+  } else if (here().indoors) {
+    const left = unreadHere();
+    if (left === 0) {
+      objectiveLabel.textContent = "Nothing else in here. The door is back west.";
+    } else {
+      objectiveLabel.textContent = left + " more thing" + (left === 1 ? "" : "s") + " worth looking at in here.";
+    }
+  } else {
+    objectiveLabel.textContent = "Four doors on this street. You cannot see enough from outside.";
+  }
+}
+
+function hurtPlayer(message) {
+  player.hurtTimer = 1.4;
+  player.attention = player.attention - 1;
+  showPanel("!", message);
+  updateHud();
+
+  if (player.attention <= 0) {
+    endGame("lost");
+  }
+}
+
+function endGame(how) {
+  gameState = how;
+  overlay.classList.remove("hidden");
+
+  if (how === "won") {
+    overlay.innerHTML =
+      "<div><h1>CHAPTER ONE COMPLETE</h1>" +
+      "<p>The gate opens on a service road that slopes down and keeps sloping. The air gets colder and saltier and there is still no water in it.</p>" +
+      "<p>Ahead: a harbor with no sea in it, intake pipes wide enough to walk through, and brine pools that glow because nothing living is allowed to stay in them.</p>" +
+      "<p class='key'>Press any key to walk the street again</p></div>";
+  } else {
+    overlay.innerHTML =
+      "<div><h1>COMPLIANT</h1>" +
+      "<p>You stopped noticing. That is all it takes. The city does not need you gone, it needs you looking down.</p>" +
+      "<p class='key'>Press any key to wake up again</p></div>";
+  }
+}
+
+function startGame() {
+  overlay.classList.add("hidden");
+
+  whereIAm = "street";
+  player.x = 90;
+  player.y = GROUND_Y;
+  player.speedY = 0;
+  player.attention = 3;
+  player.signals = 0;
+  player.hurtTimer = 0;
+
+  // forget everything you read last time, in every room
+  const placeIds = Object.keys(PLACES);
+  for (let p = 0; p < placeIds.length; p++) {
+    const list = PLACES[placeIds[p]].things;
+    for (let i = 0; i < list.length; i++) list[i].alreadyRead = false;
+  }
+  for (let i = 0; i < headlinesRead.length; i++) {
+    headlinesRead[i] = false;
+  }
+
+  panelTitle.textContent = " ";
+  panelText.textContent = "Walk up to anything that glows and press E. Amber means a door.";
+  panelText.className = "dim";
+
+  gameState = "playing";
+  updateHud();
+}
+
+
+/* ---------- 12. CONTROLS ---------- */
+
+const keys = {};
+
+document.addEventListener("keydown", function (event) {
+  const key = event.key.toLowerCase();
+
+  if (key.indexOf("arrow") === 0 || key === " ") {
+    event.preventDefault();
+  }
+
+  if (gameState !== "playing") {
+    startGame();
+    return;
+  }
+
+  keys[key] = true;
+
+  if (key === "e") {
+    lookAtThing();
+  }
+});
+
+document.addEventListener("keyup", function (event) {
+  keys[event.key.toLowerCase()] = false;
+});
+
+// the phone buttons
+const touchButtons = document.querySelectorAll("#touch button[data-key]");
+for (let i = 0; i < touchButtons.length; i++) {
+  const button = touchButtons[i];
+  const key = button.dataset.key;
+
+  button.addEventListener("pointerdown", function (event) {
+    event.preventDefault();
+    keys[key] = true;
+  });
+  button.addEventListener("pointerup", function () { keys[key] = false; });
+  button.addEventListener("pointerleave", function () { keys[key] = false; });
+  button.addEventListener("pointercancel", function () { keys[key] = false; });
+}
+
+document.getElementById("look").addEventListener("pointerdown", function (event) {
+  event.preventDefault();
+  if (gameState !== "playing") {
+    startGame();
+  } else {
+    lookAtThing();
+  }
+});
+
+overlay.addEventListener("pointerdown", function () {
+  if (gameState !== "playing") {
+    startGame();
+  }
+});
+
+
+/* ---------- 13. DRAWING THE STREET ---------- */
+
+let cameraX = 0;
+
+// the sky, and the cooling towers venting on the horizon
+function drawSky() {
+  const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+  sky.addColorStop(0, "#9c7f4e");
+  sky.addColorStop(0.6, "#6d6248");
+  sky.addColorStop(1, "#4a4a42");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, SCREEN_WIDTH, GROUND_Y);
+
+  // far towers barely move as you walk, so they feel miles away
+  const farOffset = cameraX * 0.15;
+
+  for (let i = 0; i < 9; i++) {
+    const towerX = i * 420 - farOffset % 3780;
+    const height = 120 + randomAt(i, 2) * 90;
+
+    ctx.fillStyle = "rgba(40,42,44,0.55)";
+    ctx.fillRect(towerX, GROUND_Y - height, 70, height);
+
+    // the plume. this steam is why the sky is the wrong color
+    ctx.fillStyle = "rgba(230,225,210,0.10)";
+    for (let p = 0; p < 4; p++) {
+      const puffSize = 26 + Math.sin(clock * 0.6 + i + p) * 8;
+      ctx.beginPath();
+      ctx.arc(towerX + 35, GROUND_Y - height - p * 26, puffSize, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+// your house: pitched roof, chimney, shutters, and the door you came out of
+function drawHouse(building, top) {
+  const middleX = building.x + building.width / 2;
+
+  ctx.fillStyle = building.color;
+  ctx.fillRect(building.x + 30, top, building.width - 60, building.height);
+
+  ctx.fillStyle = "#3b2f27";                      // roof
+  ctx.beginPath();
+  ctx.moveTo(building.x + 14, top);
+  ctx.lineTo(middleX, top - 54);
+  ctx.lineTo(building.x + building.width - 14, top);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#4a3c31";                      // chimney
+  ctx.fillRect(building.x + building.width - 90, top - 62, 24, 50);
+
+  // two upstairs windows with shutters. one of them is your room
+  for (let i = 0; i < 2; i++) {
+    const windowX = building.x + 80 + i * 130;
+    ctx.fillStyle = "#1e2225";
+    ctx.fillRect(windowX, top + 30, 44, 40);
+    ctx.fillStyle = "#4a3c31";
+    ctx.fillRect(windowX - 9, top + 30, 9, 40);
+    ctx.fillRect(windowX + 44, top + 30, 9, 40);
+  }
+
+  // front door, step and a porch light that is not on
+  ctx.fillStyle = "#33291f";
+  ctx.fillRect(middleX - 26, GROUND_Y - 78, 52, 78);
+  ctx.fillStyle = "#6b543c";
+  ctx.fillRect(middleX - 21, GROUND_Y - 72, 42, 72);
+  ctx.fillStyle = "#c4b98d";
+  ctx.fillRect(middleX + 12, GROUND_Y - 40, 5, 5);
+  ctx.fillStyle = "#4a4d48";
+  ctx.fillRect(middleX - 34, GROUND_Y - 8, 68, 8);
+  ctx.fillStyle = "#3a3f43";
+  ctx.fillRect(middleX + 30, GROUND_Y - 92, 12, 14);
+
+  // the front room window. the light in there is not a lamp
+  ctx.fillStyle = "#1a1d1f";
+  ctx.fillRect(middleX + 44, GROUND_Y - 74, 52, 54);
+  ctx.fillStyle = "rgba(150,220,200,0.10)";
+  ctx.fillRect(middleX + 48, GROUND_Y - 70, 44, 46);
+
+  // a hedge that died some time ago
+  ctx.fillStyle = "#4a4432";
+  ctx.fillRect(building.x + 34, GROUND_Y - 22, 54, 22);
+}
+
+// the market: one long shopfront, a big awning, a sign you can read
+function drawShop(building, top) {
+  ctx.fillStyle = building.color;
+  ctx.fillRect(building.x, top, building.width, building.height);
+
+  ctx.fillStyle = "#5b6268";
+  ctx.fillRect(building.x, top, building.width, 7);
+
+  // extractor vents along the top, because the back room runs all night
+  ctx.fillStyle = "#3e4348";
+  for (let i = 0; i < 4; i++) {
+    ctx.fillRect(building.x + 40 + i * 90, top - 16, 34, 16);
+  }
+
+  ctx.fillStyle = "#2e3a34";                      // the sign board
+  ctx.fillRect(building.x + 20, top + 40, building.width - 40, 52);
+  ctx.fillStyle = "#9fd3c6";
+  ctx.font = "26px 'Courier New', monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("MARKET", building.x + building.width / 2, top + 76);
+
+  ctx.fillStyle = "#6a5c3a";                      // awning over the whole front
+  ctx.fillRect(building.x + 10, GROUND_Y - 118, building.width - 20, 14);
+  ctx.fillStyle = "rgba(0,0,0,0.22)";
+  for (let i = 0; i < building.width - 20; i = i + 22) {
+    ctx.fillRect(building.x + 10 + i, GROUND_Y - 118, 9, 14);
+  }
+
+  // glass front, with the shelves showing through it
+  ctx.fillStyle = "#22282b";
+  ctx.fillRect(building.x + 20, GROUND_Y - 104, building.width - 40, 104);
+  ctx.fillStyle = "rgba(160,190,180,0.10)";
+  ctx.fillRect(building.x + 28, GROUND_Y - 96, building.width - 56, 96);
+
+  ctx.fillStyle = "#4a4f53";                      // shelving inside
+  for (let i = 0; i < 3; i++) {
+    ctx.fillRect(building.x + 60 + i * 90, GROUND_Y - 70, 46, 62);
+  }
+
+  // the door, which is what doorX lines up with
+  ctx.fillStyle = "#2a2b2e";
+  ctx.fillRect(building.x + building.width - 94, GROUND_Y - 84, 52, 84);
+  ctx.fillStyle = "rgba(190,220,210,0.16)";
+  ctx.fillRect(building.x + building.width - 88, GROUND_Y - 78, 40, 78);
+
+  // a trolley nobody brought back
+  ctx.fillStyle = "#8d887c";
+  ctx.fillRect(building.x + 26, GROUND_Y - 26, 30, 18);
+}
+
+// the AI data center: no windows, hazard stripes, chillers on the roof,
+// one small door for the contractors who never come
+function drawFacility(building, top) {
+  ctx.fillStyle = building.color;
+  ctx.fillRect(building.x, top, building.width, building.height);
+
+  ctx.fillStyle = "rgba(0,0,0,0.18)";             // concrete panel lines
+  for (let y = top; y < GROUND_Y; y = y + 54) {
+    ctx.fillRect(building.x, y, building.width, 3);
+  }
+
+  // chiller units on the roof, venting the heat of everything you type
+  for (let i = 0; i < 3; i++) {
+    const unitX = building.x + 60 + i * 150;
+    ctx.fillStyle = "#4a4f53";
+    ctx.fillRect(unitX, top - 44, 86, 44);
+    ctx.fillStyle = "#31363a";
+    for (let f = 0; f < 5; f++) {
+      ctx.fillRect(unitX + 8 + f * 15, top - 38, 7, 32);
+    }
+    ctx.fillStyle = "rgba(230,225,210,0.09)";
+    ctx.beginPath();
+    ctx.arc(unitX + 43, top - 70 - Math.sin(clock * 0.7 + i) * 5, 24, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = "#2f4a45";                      // small name band, no company logo
+  ctx.fillRect(building.x + 150, top + 60, 230, 30);
+  ctx.fillStyle = "#9fd3c6";
+  ctx.font = "15px 'Courier New', monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("DATA CENTER", building.x + 265, top + 81);
+
+  // hazard stripes along the bottom
+  for (let i = 0; i < building.width; i = i + 28) {
+    ctx.fillStyle = (i / 28) % 2 === 0 ? "#8a7327" : "#2c2e2a";
+    ctx.fillRect(building.x + i, GROUND_Y - 26, 28, 26);
+  }
+
+  // the pipes leaving the wall and heading east
+  ctx.fillStyle = "#4d5350";
+  ctx.fillRect(building.x + 160, GROUND_Y - 130, building.width - 160, 22);
+  ctx.fillStyle = "#3c423f";
+  for (let i = 0; i < building.width - 160; i = i + 90) {
+    ctx.fillRect(building.x + 170 + i, GROUND_Y - 134, 10, 30);
+  }
+
+  // the personnel door
+  ctx.fillStyle = "#2a2b2e";
+  ctx.fillRect(building.x + 70, GROUND_Y - 84, 44, 84);
+  ctx.fillStyle = "#555b58";
+  ctx.fillRect(building.x + 76, GROUND_Y - 78, 32, 78);
+  ctx.fillStyle = "#8a7327";
+  ctx.fillRect(building.x + 98, GROUND_Y - 48, 8, 4);
+
+  // warning sign, which does not say what is inside
+  ctx.fillStyle = "#8a7327";
+  ctx.fillRect(building.x + 126, GROUND_Y - 92, 44, 40);
+  ctx.fillStyle = "#1e2225";
+  ctx.font = "22px 'Courier New', monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("!", building.x + 148, GROUND_Y - 62);
+}
+
+// the wellness center: pale panels, blinds, sliding doors that watch you arrive
+function drawClinic(building, top) {
+  ctx.fillStyle = building.color;
+  ctx.fillRect(building.x, top, building.width, building.height);
+
+  ctx.fillStyle = "#6f7169";                      // panel joints
+  for (let x = building.x; x < building.x + building.width; x = x + 60) {
+    ctx.fillRect(x, top, 3, building.height);
+  }
+
+  // windows with the blinds down
+  const columns = Math.floor((building.width - 60) / 74);
+  for (let c = 0; c < columns; c++) {
+    const windowX = building.x + 36 + c * 74;
+    ctx.fillStyle = "#1e2225";
+    ctx.fillRect(windowX, top + 40, 50, 46);
+    ctx.fillStyle = "rgba(220,220,205,0.25)";
+    for (let i = 0; i < 6; i++) {
+      ctx.fillRect(windowX, top + 42 + i * 8, 50, 3);
+    }
+  }
+
+  ctx.fillStyle = "#2f4a45";                      // sign band
+  ctx.fillRect(building.x + 30, top + 110, building.width - 60, 34);
+  ctx.fillStyle = "#9fd3c6";
+  ctx.font = "15px 'Courier New', monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("WELLNESS", building.x + building.width / 2, top + 133);
+
+  // sliding doors, lit from inside
+  ctx.fillStyle = "#22282b";
+  ctx.fillRect(building.x + building.width / 2 - 46, GROUND_Y - 78, 92, 78);
+  ctx.fillStyle = "rgba(160,210,195,0.18)";
+  ctx.fillRect(building.x + building.width / 2 - 40, GROUND_Y - 72, 38, 72);
+  ctx.fillRect(building.x + building.width / 2 + 2, GROUND_Y - 72, 38, 72);
+}
+
+// send each building to the right drawing function
+function drawBuildings() {
+  for (let i = 0; i < BUILDINGS.length; i++) {
+    const building = BUILDINGS[i];
+    const top = GROUND_Y - building.height;
+
+    if (building.kind === "house") drawHouse(building, top);
+    else if (building.kind === "shop") drawShop(building, top);
+    else if (building.kind === "facility") drawFacility(building, top);
+    else if (building.kind === "clinic") drawClinic(building, top);
+  }
+}
+
+// the empty lots between the four buildings: a back fence and some rubble,
+// so the gaps read as cleared ground rather than as missing scenery
+function drawEmptyLots() {
+  const lots = [
+    { x:  430, width: 460 },
+    { x: 1390, width: 400 },
+    { x: 2330, width: 360 },
+    { x: 3170, width: 430 }
+  ];
+
+  for (let i = 0; i < lots.length; i++) {
+    const lot = lots[i];
+
+    ctx.fillStyle = "#2b2f31";                    // far back fence
+    ctx.fillRect(lot.x, GROUND_Y - 96, lot.width, 96);
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    for (let x = lot.x; x < lot.x + lot.width; x = x + 30) {
+      ctx.fillRect(x, GROUND_Y - 96, 3, 96);
+    }
+    ctx.fillStyle = "#3a3f41";
+    ctx.fillRect(lot.x, GROUND_Y - 100, lot.width, 6);
+
+    // rubble piles, always in the same spots
+    for (let r = 0; r < 5; r++) {
+      const rubbleX = lot.x + 30 + randomAt(i, r) * (lot.width - 70);
+      const size = 8 + randomAt(r, i) * 14;
+      ctx.fillStyle = "#43453f";
+      ctx.fillRect(rubbleX, GROUND_Y - size, size + 6, size);
+    }
+
+    // one dead tree per lot
+    const treeX = lot.x + lot.width * 0.6;
+    ctx.fillStyle = "#3a332a";
+    ctx.fillRect(treeX, GROUND_Y - 70, 8, 70);
+    ctx.fillRect(treeX - 16, GROUND_Y - 62, 18, 5);
+    ctx.fillRect(treeX + 8, GROUND_Y - 50, 16, 5);
+  }
+}
+
+// the sidewalk, and a cross-section of the empty pipes under it
+function drawGround() {
+  ctx.fillStyle = "#4f524d";
+  ctx.fillRect(cameraX - 40, GROUND_Y, SCREEN_WIDTH + 80, 14);
+
+  ctx.fillStyle = "#3b3c37";                      // soil
+  ctx.fillRect(cameraX - 40, GROUND_Y + 14, SCREEN_WIDTH + 80, SCREEN_HEIGHT);
+
+  ctx.fillStyle = "rgba(0,0,0,0.25)";             // paving seams
+  const firstSeam = Math.floor(cameraX / 60) * 60;
+  for (let x = firstSeam; x < cameraX + SCREEN_WIDTH + 60; x = x + 60) {
+    ctx.fillRect(x, GROUND_Y, 2, 14);
+  }
+
+  // the water main: big, and empty
+  ctx.fillStyle = "#33352f";
+  ctx.fillRect(cameraX - 40, GROUND_Y + 52, SCREEN_WIDTH + 80, 30);
+  ctx.fillStyle = "#2a2c27";
+  ctx.fillRect(cameraX - 40, GROUND_Y + 58, SCREEN_WIDTH + 80, 18);
+
+  ctx.fillStyle = "#3d403a";                      // pipe joints every so often
+  const firstJoint = Math.floor(cameraX / 240) * 240;
+  for (let x = firstJoint; x < cameraX + SCREEN_WIDTH + 240; x = x + 240) {
+    ctx.fillRect(x, GROUND_Y + 48, 10, 38);
+  }
+
+  ctx.fillStyle = "#2f3134";                      // a thinner cable duct below it
+  ctx.fillRect(cameraX - 40, GROUND_Y + 96, SCREEN_WIDTH + 80, 12);
+}
+
+function drawPlatform(platform) {
+  if (platform.kind === "wreck") {
+    // a robotaxi on its roof, which you can climb on
+    ctx.fillStyle = "#8d887c";
+    ctx.fillRect(platform.x, platform.y, platform.width, 34);
+    ctx.fillStyle = "#2f353a";
+    ctx.fillRect(platform.x + 14, platform.y + 8, 40, 18);
+    ctx.fillStyle = "#2a2d30";
+    ctx.beginPath();
+    ctx.arc(platform.x + 24, platform.y + 38, 8, 0, Math.PI * 2);
+    ctx.arc(platform.x + 92, platform.y + 38, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else if (platform.kind === "shelter") {
+    ctx.fillStyle = "#565b5f";                    // roof
+    ctx.fillRect(platform.x, platform.y, platform.width, 8);
+    ctx.fillStyle = "rgba(150,180,175,0.15)";     // glass sides
+    ctx.fillRect(platform.x + 6, platform.y + 8, platform.width - 12, 74);
+    ctx.fillStyle = "#454b50";
+    ctx.fillRect(platform.x + 4, platform.y + 8, 5, 74);
+    ctx.fillRect(platform.x + platform.width - 9, platform.y + 8, 5, 74);
+
+  } else if (platform.kind === "dumpster") {
+    ctx.fillStyle = "#4a5a52";
+    ctx.fillRect(platform.x, platform.y, platform.width, 56);
+    ctx.fillStyle = "#3c4a44";
+    ctx.fillRect(platform.x, platform.y, platform.width, 8);
+
+  } else if (platform.kind === "crates") {
+    ctx.fillStyle = "#6a5c3a";
+    ctx.fillRect(platform.x, platform.y, platform.width, 70);
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.fillRect(platform.x, platform.y + 30, platform.width, 4);
+    ctx.fillRect(platform.x + platform.width / 2 - 2, platform.y, 4, 70);
+
+  } else if (platform.kind === "scaffold") {
+    ctx.fillStyle = "#6a5c3a";                    // plank
+    ctx.fillRect(platform.x, platform.y, platform.width, 8);
+    ctx.fillStyle = "#565b5f";                    // poles down to the ground
+    ctx.fillRect(platform.x + 6, platform.y + 8, 5, GROUND_Y - platform.y - 8);
+    ctx.fillRect(platform.x + platform.width - 11, platform.y + 8, 5, GROUND_Y - platform.y - 8);
+
+  } else if (platform.kind === "pipe") {
+    ctx.fillStyle = "#4d5350";                    // a pipe coming up out of the ground
+    ctx.fillRect(platform.x, platform.y, platform.width, 16);
+    ctx.fillStyle = "#3c423f";
+    ctx.fillRect(platform.x, platform.y + 16, 18, GROUND_Y - platform.y - 16);
+    ctx.fillRect(platform.x + platform.width - 18, platform.y + 16, 18, GROUND_Y - platform.y - 16);
+
+  } else if (platform.kind === "landing") {
+    // indoors: the landing at the top of your stairs
+    ctx.fillStyle = "#5a4436";
+    ctx.fillRect(platform.x, platform.y, platform.width, 9);
+    ctx.fillStyle = "#3b2f27";
+    ctx.fillRect(platform.x, platform.y + 9, platform.width, 12);
+    ctx.fillStyle = "#4a3c31";                  // banister posts
+    for (let i = 0; i < 4; i++) {
+      ctx.fillRect(platform.x + 8 + i * 24, platform.y - 34, 5, 34);
+    }
+    ctx.fillRect(platform.x, platform.y - 40, platform.width, 7);
+
+  } else if (platform.kind === "shelf") {
+    ctx.fillStyle = "#4a4f53";
+    ctx.fillRect(platform.x, platform.y, platform.width, 8);
+    ctx.fillStyle = "#3a3f43";
+    ctx.fillRect(platform.x + 4, platform.y + 8, 6, GROUND_Y - platform.y - 8);
+    ctx.fillRect(platform.x + platform.width - 10, platform.y + 8, 6, GROUND_Y - platform.y - 8);
+
+  }
+
+}
+
+// the little "E" box over the nearest thing
+function drawReadPrompt() {
+  const thing = findNearestThing();
+  if (thing === null) return;
+
+  const isDoor = (thing.kind === "door" || thing.kind === "exit");
+  const color = isDoor ? "#c2a15e" : "#7fd4c1";
+
+  ctx.fillStyle = "#0f1214";
+  ctx.fillRect(thing.x - 9, thing.y - 48, 18, 18);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(thing.x - 9.5, thing.y - 48.5, 19, 19);
+
+  ctx.fillStyle = color;
+  ctx.font = "12px 'Courier New', monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("E", thing.x, thing.y - 35);
+}
+
+// blowing ash, the haze, and the red flash when you are hit
+function drawWeather() {
+  ctx.fillStyle = "rgba(220,210,185,0.40)";
+  for (let i = 0; i < 60; i++) {
+    // the ash drifts across the screen itself, not the world
+    const x = (i * 137 + clock * (20 + i % 30)) % SCREEN_WIDTH;
+    const y = (i * 91 + clock * 12) % SCREEN_HEIGHT;
+    ctx.fillRect(SCREEN_WIDTH - x, y, 2, 2);
+  }
+
+  const haze = ctx.createLinearGradient(0, 0, 0, SCREEN_HEIGHT);
+  haze.addColorStop(0, "rgba(196,158,86,0.20)");
+  haze.addColorStop(1, "rgba(120,96,60,0.06)");
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+  drawVignette();
+  drawHurtFlash();
+}
+
+function drawVignette() {
+  const corners = ctx.createRadialGradient(
+    SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, SCREEN_HEIGHT * 0.4,
+    SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, SCREEN_HEIGHT * 0.95
+  );
+  corners.addColorStop(0, "rgba(0,0,0,0)");
+  corners.addColorStop(1, "rgba(0,0,0,0.5)");
+  ctx.fillStyle = corners;
+  ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+}
+
+function drawHurtFlash() {
+  if (player.hurtTimer > 0) {
+    ctx.fillStyle = "rgba(224,87,62," + (player.hurtTimer * 0.22) + ")";
+    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+  }
+}
+
+
+/* ---------- 14. DRAWING THE INSIDES ----------
+   Every room is built the same way: a back wall, a ceiling and a floor,
+   and then whatever belongs in that particular room on top.            */
+
+const CEILING_Y = 150;
+
+function drawRoomShell(place, wallColor, ceilingColor, floorColor) {
+  ctx.fillStyle = wallColor;
+  ctx.fillRect(-60, CEILING_Y, place.width + 120, GROUND_Y - CEILING_Y);
+
+  ctx.fillStyle = ceilingColor;                   // ceiling slab
+  ctx.fillRect(-60, CEILING_Y - 60, place.width + 120, 62);
+
+  ctx.fillStyle = floorColor;                     // floor
+  ctx.fillRect(-60, GROUND_Y, place.width + 120, 18);
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.fillRect(-60, GROUND_Y + 18, place.width + 120, SCREEN_HEIGHT);
+
+  ctx.fillStyle = "rgba(0,0,0,0.30)";             // where wall meets floor
+  ctx.fillRect(-60, GROUND_Y - 10, place.width + 120, 10);
+}
+
+// everything drawn before this sits back in the gloom. everything drawn after
+// it - the platforms, the things, you - sits in front of it and stays readable
+function pushSceneryBack(place) {
+  ctx.fillStyle = "rgba(10,12,12,0.34)";
+  ctx.fillRect(-60, CEILING_Y - 60, place.width + 120, GROUND_Y - CEILING_Y + 78);
+}
+
+// your house: wallpaper, a dead ceiling light, kitchen units, the stairs
+function drawHomeInside(place) {
+  drawRoomShell(place, "#4a3d33", "#33291f", "#5a4436");
+
+  ctx.fillStyle = "rgba(0,0,0,0.10)";             // wallpaper stripes
+  for (let x = 0; x < place.width; x = x + 36) {
+    ctx.fillRect(x, CEILING_Y, 14, GROUND_Y - CEILING_Y);
+  }
+
+  ctx.fillStyle = "#3b2f27";                      // skirting board
+  ctx.fillRect(-60, GROUND_Y - 16, place.width + 120, 8);
+
+  // ceiling light over the front room, off, because the bulb went
+  ctx.fillStyle = "#3a3f43";
+  ctx.fillRect(400, CEILING_Y, 4, 34);
+  ctx.fillStyle = "#57513f";
+  ctx.fillRect(384, CEILING_Y + 34, 36, 14);
+
+  // family photos in the hall, from when everyone looked at the camera
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = "#3b2f27";
+    ctx.fillRect(140 + i * 48, 248, 36, 30);
+    ctx.fillStyle = "#6b6152";
+    ctx.fillRect(144 + i * 48, 252, 28, 22);
+  }
+
+  // the front window, from the inside. that amber is the only daylight in here
+  ctx.fillStyle = "#2a2723";
+  ctx.fillRect(540, 238, 92, 86);
+  ctx.fillStyle = "rgba(196,158,86,0.22)";
+  ctx.fillRect(546, 244, 80, 74);
+  ctx.fillStyle = "#3b2f27";
+  ctx.fillRect(582, 238, 6, 86);
+  ctx.fillRect(540, 276, 92, 5);
+
+  // the fridge, with the council letter held on the front of it
+  ctx.fillStyle = "#5b5d58";
+  ctx.fillRect(600, GROUND_Y - 158, 58, 150);
+  ctx.fillStyle = "#4e5053";
+  ctx.fillRect(600, GROUND_Y - 96, 58, 5);
+  ctx.fillStyle = "#cfc7b3";
+  ctx.fillRect(614, GROUND_Y - 146, 28, 34);
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  for (let i = 0; i < 4; i++) ctx.fillRect(618, GROUND_Y - 140 + i * 8, 20, 2);
+
+  // kitchen run. the worktop is the line the tap stands on
+  ctx.fillStyle = "#4a4436";
+  ctx.fillRect(670, GROUND_Y - 76, 180, 12);
+  ctx.fillStyle = "#413b30";
+  ctx.fillRect(670, GROUND_Y - 64, 180, 56);
+  ctx.fillStyle = "rgba(0,0,0,0.30)";
+  for (let i = 0; i < 2; i++) ctx.fillRect(790 + i * 44, GROUND_Y - 60, 3, 48);
+  ctx.fillStyle = "#3b352b";                      // wall cupboards above it
+  ctx.fillRect(760, GROUND_Y - 168, 90, 54);
+
+  // the stairs, going up to the landing. the landing is the bit you stand on
+  for (let step = 0; step < 5; step++) {
+    const stepX = 900 + step * 21;
+    const stepTop = GROUND_Y - 18 - step * 18;
+    ctx.fillStyle = step % 2 === 0 ? "#4a3c31" : "#43362c";
+    ctx.fillRect(stepX, stepTop, 23, GROUND_Y - stepTop);
+    ctx.fillStyle = "#5a4436";
+    ctx.fillRect(stepX, stepTop, 23, 5);
+  }
+  ctx.fillStyle = "#3b2f27";                      // the dark of the upstairs hall
+  ctx.fillRect(1000, CEILING_Y + 40, place.width - 1000 + 60, 160);
+
+  pushSceneryBack(place);
+}
+
+// the market: strip lights, tiled floor, shelving going back
+function drawMarketInside(place) {
+  drawRoomShell(place, "#3a3f3c", "#2b3130", "#6b6a62");
+
+  // fluorescent strips, one of them failing
+  for (let i = 0; i < 6; i++) {
+    const lightX = 80 + i * 170;
+    const failing = (i === 3 && Math.sin(clock * 17) > 0.2);
+    ctx.fillStyle = failing ? "#4a5a52" : "#cfe6dc";
+    ctx.fillRect(lightX, CEILING_Y + 6, 120, 8);
+    ctx.globalAlpha = failing ? 0.04 : 0.10;
+    ctx.fillStyle = "#cfe6dc";
+    ctx.fillRect(lightX - 30, CEILING_Y + 14, 180, 150);
+    ctx.globalAlpha = 1;
+  }
+
+  // floor tiles
+  ctx.fillStyle = "rgba(0,0,0,0.18)";
+  for (let x = 0; x < place.width; x = x + 54) {
+    ctx.fillRect(x, GROUND_Y, 3, 18);
+  }
+
+  // shelving along the back wall, mostly full of the same thing. kept low
+  // and dull on purpose, so the few things worth reading are the bright bits
+  for (let u = 0; u < 5; u++) {
+    const unitX = 120 + u * 190;
+    ctx.fillStyle = "#3d4342";
+    ctx.fillRect(unitX, GROUND_Y - 104, 150, 96);
+    for (let r = 0; r < 3; r++) {
+      ctx.fillStyle = "#2e3433";
+      ctx.fillRect(unitX, GROUND_Y - 96 + r * 30, 150, 5);
+      for (let c = 0; c < 6; c++) {
+        if (randomAt(u * 7 + c, r) > 0.25) {
+          ctx.fillStyle = "#6d6450";
+          ctx.fillRect(unitX + 6 + c * 24, GROUND_Y - 114 + r * 30, 16, 18);
+        }
+      }
+    }
+  }
+
+  // hanging aisle sign
+  ctx.fillStyle = "#3a3f43";
+  ctx.fillRect(300, CEILING_Y + 20, 3, 40);
+  ctx.fillStyle = "#2e3a34";
+  ctx.fillRect(262, CEILING_Y + 60, 80, 26);
+  ctx.fillStyle = "#9fd3c6";
+  ctx.font = "14px 'Courier New', monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("3", 302, CEILING_Y + 78);
+
+  pushSceneryBack(place);
+}
+
+// the AI data center: you only get the vestibule. the building goes back further
+function drawFacilityInside(place) {
+  drawRoomShell(place, "#31383a", "#262c2e", "#4a5053");
+
+  // cable trays running the length of the ceiling, all heading inward
+  for (let t = 0; t < 3; t++) {
+    ctx.fillStyle = "#3f4649";
+    ctx.fillRect(-60, CEILING_Y + 12 + t * 16, place.width + 120, 9);
+    ctx.fillStyle = "#566065";
+    for (let x = 0; x < place.width; x = x + 40) {
+      ctx.fillRect(x, CEILING_Y + 12 + t * 16, 6, 9);
+    }
+  }
+
+  // floor grating, with cold air coming up through it
+  ctx.fillStyle = "#3b4245";
+  ctx.fillRect(-60, GROUND_Y, place.width + 120, 18);
+  ctx.fillStyle = "rgba(0,0,0,0.4)";
+  for (let x = 0; x < place.width; x = x + 16) {
+    ctx.fillRect(x, GROUND_Y + 3, 7, 12);
+  }
+
+  // the inner glass wall, with the machine room behind it, lit far too well
+  ctx.fillStyle = "#1a1f21";
+  ctx.fillRect(360, GROUND_Y - 190, 420, 182);
+  for (let c = 0; c < 9; c++) {
+    ctx.fillStyle = "#2d3437";
+    ctx.fillRect(374 + c * 45, GROUND_Y - 178, 30, 162);
+    for (let r = 0; r < 10; r++) {
+      ctx.fillStyle = (r + c + Math.floor(clock * 4)) % 4 === 0 ? "#7fd4c1" : "#2f4a45";
+      ctx.fillRect(380 + c * 45, GROUND_Y - 172 + r * 15, 18, 4);
+    }
+  }
+  ctx.fillStyle = "rgba(170,210,205,0.10)";
+  ctx.fillRect(360, GROUND_Y - 190, 420, 182);
+  ctx.fillStyle = "#565b5f";                      // the frame you are not getting past
+  ctx.fillRect(356, GROUND_Y - 196, 428, 8);
+  ctx.fillRect(356, GROUND_Y - 196, 8, 188);
+  ctx.fillRect(776, GROUND_Y - 196, 8, 188);
+
+  pushSceneryBack(place);
+}
+
+// the wellness center: pale, bright, no staff
+function drawClinicInside(place) {
+  drawRoomShell(place, "#53554d", "#3f423c", "#7a7c72");
+
+  // ceiling panels, every one of them on
+  for (let i = 0; i < 7; i++) {
+    const panelX = 40 + i * 140;
+    ctx.fillStyle = "#e2e6d8";
+    ctx.fillRect(panelX, CEILING_Y + 4, 96, 10);
+    ctx.globalAlpha = 0.08;
+    ctx.fillRect(panelX - 20, CEILING_Y + 14, 136, 180);
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.fillStyle = "rgba(255,255,255,0.05)";       // wall panel joints
+  for (let x = 0; x < place.width; x = x + 68) {
+    ctx.fillRect(x, CEILING_Y, 3, GROUND_Y - CEILING_Y);
+  }
+
+  // the reception desk, with nobody behind it
+  ctx.fillStyle = "#5f6159";
+  ctx.fillRect(700, GROUND_Y - 74, 150, 66);
+  ctx.fillStyle = "#6f7169";
+  ctx.fillRect(700, GROUND_Y - 80, 150, 8);
+  ctx.fillStyle = "rgba(0,0,0,0.35)";             // the dark gap where a person would be
+  ctx.fillRect(716, GROUND_Y - 70, 118, 30);
+
+  // now serving, mounted above the chairs, which is who it is for
+  ctx.fillStyle = "#2f4a45";
+  ctx.fillRect(205, 196, 130, 52);
+  ctx.fillStyle = "#9fd3c6";
+  ctx.font = "13px 'Courier New', monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("NOW SERVING", 270, 216);
+  ctx.font = "20px 'Courier New', monospace";
+  ctx.fillText("41", 270, 240);
+
+  pushSceneryBack(place);
+}
+
+// indoors there is no ash and no haze, just stale air and the same dark corners
+function drawIndoorAir() {
+  ctx.fillStyle = "rgba(200,190,165,0.18)";
+  for (let i = 0; i < 22; i++) {                  // dust, hanging rather than blowing
+    const x = (i * 211 + clock * 6) % SCREEN_WIDTH;
+    const y = (i * 133 + Math.sin(clock * 0.5 + i) * 12) % SCREEN_HEIGHT;
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  ctx.fillStyle = "rgba(20,18,16,0.18)";
+  ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+  drawVignette();
+  drawHurtFlash();
+}
+
+
+/* ---------- 15. THE GAME LOOP ---------- */
+
+function drawEverything() {
+  const place = here();
+
+  // the camera follows you, but stops at both ends of whatever place you are in
+  cameraX = keepInside(player.x - SCREEN_WIDTH / 2, 0, Math.max(0, place.width - SCREEN_WIDTH));
+
+  ctx.fillStyle = "#1b1a1c";
+  ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+  if (place.indoors === false) {
+    drawSky();                                    // sky does its own parallax
+  }
+
+  ctx.save();
+  ctx.translate(-Math.round(cameraX), 0);
+
+  if (place.indoors === false) {
+    drawEmptyLots();
+    drawBuildings();
+    drawGround();
+  } else if (place.id === "home") {
+    drawHomeInside(place);
+  } else if (place.id === "market") {
+    drawMarketInside(place);
+  } else if (place.id === "facility") {
+    drawFacilityInside(place);
+  } else if (place.id === "clinic") {
+    drawClinicInside(place);
+  }
+
+  for (let i = 0; i < place.platforms.length; i++) drawPlatform(place.platforms[i]);
+  for (let i = 0; i < place.things.length; i++) drawThing(place.things[i]);
+
+  // traffic, drones and phone people only exist out on the street
+  if (place.indoors === false) {
+    for (let i = 0; i < people.length; i++) drawPerson(people[i]);
+    for (let i = 0; i < cars.length; i++) drawCar(cars[i]);
+  }
+
+  drawPlayer();
+
+  if (place.indoors === false) {
+    for (let i = 0; i < drones.length; i++) drawDrone(drones[i]);
+  }
+
+  drawReadPrompt();
+
+  ctx.restore();
+
+  if (place.indoors === false) {
+    drawWeather();
+  } else {
+    drawIndoorAir();
+  }
+}
+
+createCars();
+createDrones();
+createPeople();
+createThings();
+updateHud();
+
+let lastFrameTime = performance.now();
+
+function gameLoop(now) {
+  let seconds = (now - lastFrameTime) / 1000;
+  if (seconds > 0.05) seconds = 0.05;
+  lastFrameTime = now;
+  clock = clock + seconds;
+
+  if (gameState === "playing") {
+    updatePlayer(seconds);
+
+    // the city keeps moving while you are indoors, it just cannot reach you
+    if (here().indoors === false) {
+      updateCars(seconds);
+      updateDrones(seconds);
+      updatePeople(seconds);
+    }
+  }
+
+  drawEverything();
+  requestAnimationFrame(gameLoop);
+}
+
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>

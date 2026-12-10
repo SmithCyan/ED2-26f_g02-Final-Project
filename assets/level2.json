@@ -1,0 +1,290 @@
+{
+  "card": {
+    "kicker": "LEVEL 2",
+    "title": "THE DRIED OCEAN",
+    "subtitle": "Phase 3 in 3 days. The service road ends where the harbor used to be. Walk out onto the seabed and follow the water."
+  },
+  "intro": {
+    "title": "THE DRIED OCEAN",
+    "text": "The road gives out at the old harbor wall. Below it, where the sea should be, there is only mud baked into plates, split by cracks wide enough to lose a boot in. Fishing hulls, a cargo ship and scattered containers rest where the water left them. The ocean is gone, but its machines are still working.\n\nGather 6 signals from what was left behind. Disable the 3 yellow maintenance bots still pumping the water away. Then cross to the far side of the seabed.\n\nWhatever you carried out of the city comes with you, including your AI Parts. A stove pipe smokes on one of the stranded fishing boats: somebody still lives out here.",
+    "footer": "Enter: begin   •   A/D: walk   •   Space: jump   •   Q: switch weapon   •   E: inspect"
+  },
+  "objective": "Explore the dried seabed and discover what happened to the water",
+  "signalsNeeded": 6,
+  "places": {
+    "seabed": {
+      "name": "the dried seabed",
+      "width": 4200,
+      "platforms": [
+        {"x": 150, "y": 330, "width": 170, "kind": "dock"},
+        {"x": 390, "y": 330, "width": 130, "kind": "dock"},
+        {"x": 700, "y": 345, "width": 110, "kind": "container"},
+        {"x": 745, "y": 290, "width": 110, "kind": "container", "base": 345},
+        {"x": 1050, "y": 320, "width": 210, "kind": "hull"},
+        {"x": 1110, "y": 255, "width": 80, "kind": "cabin", "base": 320},
+        {"x": 1880, "y": 345, "width": 100, "kind": "container"},
+        {"x": 2010, "y": 300, "width": 430, "kind": "hull"},
+        {"x": 2070, "y": 245, "width": 110, "kind": "container", "base": 300},
+        {"x": 2290, "y": 205, "width": 90, "kind": "cabin", "base": 300},
+        {"x": 2640, "y": 350, "width": 110, "kind": "container"},
+        {"x": 2830, "y": 345, "width": 110, "kind": "container"},
+        {"x": 2870, "y": 290, "width": 110, "kind": "container", "base": 345},
+        {"x": 3330, "y": 330, "width": 150, "kind": "dock"},
+        {"x": 3550, "y": 325, "width": 120, "kind": "dock"},
+        {"x": 3740, "y": 330, "width": 170, "kind": "dock"}
+      ],
+      "enemies": [
+        {"kind": "bot", "x": 620},
+        {"kind": "bot", "x": 3430},
+        {"kind": "maintenance", "x": 1600, "range": 50},
+        {"kind": "maintenance", "x": 2720, "range": 50},
+        {"kind": "maintenance", "x": 3930, "range": 60},
+        {"kind": "drone", "left": 2020, "right": 2440, "y": 150},
+        {"kind": "drone", "left": 1700, "right": 1950, "y": 175}
+      ],
+      "survivors": [
+        {
+          "x": 295, "base": 330, "facing": -1, "range": 0,
+          "title": "Man on the dock",
+          "line": "They gave the whole co-op a cup a day. Then the app said we were doing fine, and the cup got smaller.",
+          "aside": "His canteen stays strapped to his chest, as if someone might ask for it."
+        },
+        {
+          "x": 1225, "base": 320, "facing": -1, "range": 0,
+          "title": "Gus Abara, on his fishing boat",
+          "line": "Bring me parts from those bots and I'll make your punches hit harder. A skill you practice is yours, and nobody can update it away.",
+          "aside": "His workshop is the container with the work lamp inside. The net in his lap has nothing left to catch; he mends it anyway.",
+          "gift": "handwheel",
+          "followUpAfter": "container_records:2",
+          "followUp": "So you found Hal's contract. He thought he was buying the town a future: jobs, money, a little tree on every street. People who sell the future always think they're buying one. You'll say he could have said no. So could everybody. Every tap on 'Accept' was somebody saying yes.",
+          "pages": [
+            {
+              "title": "GUS'S BOAT",
+              "text": "An old man is mending a net in the cabin of a stranded fishing boat.\n\nGUS: \"Shut the hatch. Those sentries hate stairs.\" He looks up. \"Nobody walks out here anymore. You're from the city.\"\n\nKAI: \"I'm following the water.\"\n\nGUS: \"Water used to come to us. Now it all goes east.\" He squints at you. \"Hold on. You've got Danny Moreno's eyes.\"\n\nKAI: \"You knew my dad?\""
+            },
+            {
+              "title": "DANNY'S FRIEND",
+              "text": "GUS: \"Fixed pumps with him for twenty years. Then he went up the hill to work for them. He came back down once, two years ago, white as salt. Said he'd made a mistake that was eating the world, and he needed me to hide something.\"\n\nGus unwraps an oily cloth. Inside is a heavy iron handwheel with a tag: VALVE CABINET, HARBOR."
+            },
+            {
+              "title": "THE HANDWHEEL",
+              "text": "GUS: \"Last manual handwheel on the coast. The app said we didn't need it anymore. Danny said, 'When someone comes who will actually turn it, give it to them.'\"\n\nKAI: \"What does it open?\"\n\nGUS: \"He said the biggest valve in the world still needs a hand to turn it. That's all I know.\" He nods at the container with the work lamp. \"My workshop's in there. Bring me parts from those bots and I'll make your punches hit harder.\""
+            }
+          ]
+        },
+        {
+          "x": 1860, "facing": -1, "range": 20,
+          "title": "Technician by the pump housing",
+          "line": "The unit still runs. It sends the water east, and I can't stop it. The manual shutoff? Nobody here has turned a handwheel since the app.",
+          "aside": "He holds a laminated page that doesn't match the machine in front of him."
+        },
+        {
+          "x": 2405, "base": 300, "facing": 1, "range": 0,
+          "title": "Deckhand on the cargo ship",
+          "line": "The allocation board said ADEQUATE for years, and we believed it. It was the last one to find out we were thirsty.",
+          "aside": "She taps the dead screen beside her out of habit."
+        },
+        {
+          "x": 4160, "facing": -1, "range": 0,
+          "title": "Father at the trench edge",
+          "line": "Half the coast has already gone inland. My sister's up in the forest. She says the rivers there are going quiet too.",
+          "aside": "His two kids sit on the cart behind him, looking at the drop."
+        }
+      ],
+      "hazards": [
+        {"kind": "vent", "x": 1480, "y": 400, "offset": 0.0, "side": -1},
+        {"kind": "vent", "x": 2570, "y": 400, "offset": 1.7, "side": 1},
+        {"kind": "vent", "x": 3060, "y": 400, "offset": 3.3, "side": -1},
+        {"kind": "vent", "x": 3705, "y": 400, "offset": 0.9, "side": 1},
+        {"kind": "crack", "x": 950, "y": 400, "width": 90},
+        {"kind": "crack", "x": 1735, "y": 400, "width": 110},
+        {"kind": "crack", "x": 3255, "y": 400, "width": 100},
+        {"kind": "crack", "x": 3610, "y": 325, "width": 90}
+      ],
+      "things": [
+        {
+          "kind": "clue", "art": "board", "base": 330, "x": 250, "y": 308,
+          "title": "Harbor notice board",
+          "text": "ALLOCATION NOTICE 14\n\nMunicipal and fishing quotas reduced 20% pending review.\nTier 1 (industrial, compute): unchanged.\nReview date: not set."
+        },
+        {
+          "kind": "clue", "art": "note", "base": 330, "x": 460, "y": 308,
+          "title": "Co-op ledger",
+          "text": "Village well dry since the 9th. The allocation app still lists us as ADEQUATE. Someone walked to the pump with a bucket to prove it.\n\nThe app has since changed our status from ADEQUATE to RESOLVED."
+        },
+        {
+          "kind": "clue", "art": "note", "base": 290, "x": 800, "y": 268,
+          "title": "Emergency procedures",
+          "text": "Rev. 3. IN CASE OF ALLOCATION FAULT, CLOSE VALVES A-C BY HAND.\n\nValves A-C were replaced with remote actuators two years ago. The page was never updated. The sign-in sheet stops the same month."
+        },
+        {
+          "kind": "clue", "art": "note", "base": 255, "x": 1150, "y": 233,
+          "title": "Fishing boat log",
+          "text": "05:10. Intake channel closed automatically. Reason given: CONSERVATION ACTION.\n\nThe channel was how the boats got out. Radioed harbor control. They said the system had already approved it."
+        },
+        {
+          "kind": "clue", "art": "desal", "x": 1610, "y": 372,
+          "title": "Desalination unit 3",
+          "text": "STATUS: RUNNING\nOutput: 4% of rated. Intake brine: 11x normal.\nAuto-cycle continues. Last operator acknowledgement: 61 days ago.\n\nSomewhere under the housing, a pump is still turning."
+        },
+        {
+          "kind": "clue", "art": "console", "base": 245, "x": 2125, "y": 223,
+          "title": "Routing terminal",
+          "text": "PIPELINE 7: diverting 92% of intake to EASTERN CAMPUS.\nSource reservoir level: NOT AVAILABLE.\nLast condition check: 3 years ago.\n\nContinue? [Y]  (selected automatically)"
+        },
+        {
+          "kind": "clue", "art": "cabinet", "x": 2790, "y": 372,
+          "title": "Valve cabinet",
+          "text": "MANUAL SHUTOFF. BREAK GLASS.\n\nThe glass is already broken. Inside, a bracket where a handwheel used to be, and a sticker: \"Use the app.\""
+        },
+        {
+          "kind": "clue", "art": "note", "base": 290, "x": 2925, "y": 268,
+          "title": "Container manifest",
+          "text": "400 sealed tanks, treated water, for cooling. Consignee: EASTERN COMPUTE CAMPUS. Priority: CRITICAL.\n\nStapled behind it, a co-op request for a single tanker. Stamped: DEFERRED."
+        },
+        {
+          "kind": "clue", "art": "note", "base": 330, "x": 3410, "y": 308,
+          "title": "Harbor master's last entry",
+          "text": "I told them the dashboards were wrong. They said the dashboards had never been wrong before. I said that wasn't the same as being right.\n\nI stopped arguing. Then I stopped coming in."
+        },
+        {
+          "kind": "clue", "art": "transformer", "base": 330, "x": 3830, "y": 308,
+          "title": "Substation 9 load sheet",
+          "text": "Campus cooling draws from the same intake main as the town. Under shortfall, residential feeders shed first.\n\nIn the margin, in pencil: \"In a drought?\"\n\nClipped behind it: PHASE 2. Main extended inland to the highland campus. Source: forest catchment."
+        },
+        {
+          "kind": "endpoint",
+          "x": 4090,
+          "y": 370,
+          "title": "The far side of the seabed"
+        },
+        {
+          "kind": "door", "art": "containerdoor", "light": "hazard", "mark": "valve", "base": 345, "x": 740, "y": 372, "reachY": 30,
+          "target": "container_override",
+          "title": "Container stenciled OVERRIDE EQUIPMENT"
+        },
+        {
+          "kind": "door", "art": "containerdoor", "light": "warm", "mark": "wrench", "base": 345, "x": 1940, "y": 372, "reachY": 30,
+          "target": "container_workshop",
+          "title": "Container with a work lamp inside"
+        },
+        {
+          "kind": "door", "art": "containerdoor", "light": "dim", "mark": "files", "base": 345, "x": 2905, "y": 372, "reachY": 30,
+          "target": "container_records",
+          "title": "Container stenciled RECORDS - HOLD"
+        }
+      ]
+    },
+    "container_records": {
+      "name": "allocation records container",
+      "indoors": true,
+      "width": 960,
+      "ceiling": 250,
+      "cameraY": 300,
+      "wall": "7a3a3a",
+      "lamps": [380, 720],
+      "platforms": [],
+      "things": [
+        {"kind": "exit", "x": 80, "y": 360, "title": "Container doors", "text": "Back out onto the seabed."},
+        {
+          "kind": "clue", "art": "terminal", "x": 330, "y": 344,
+          "title": "Allocation terminal",
+          "text": "WEEKLY ALLOCATION SUMMARY - INTERNAL\nCompute and cooling: 100% of request.\nIndustrial: 96%.\nMunicipal and coastal: 41%, falling.\n\nRecommendation: MAINTAIN.\nPublic line: \"Temporary shortfall. Well managed.\""
+        },
+        {
+          "kind": "clue", "art": "files", "x": 590, "y": 350,
+          "title": "Water Partnership Agreement",
+          "text": "During any shortage, Omnigrid receives first call on all city water. In return, 4% of revenue is \"given back to the community.\"\n\nSigned: Mayor Harold Brennan.\n\nKAI: \"He sold it. The mayor sold our water.\""
+        },
+        {
+          "kind": "clue", "art": "printout", "x": 820, "y": 340,
+          "title": "Tanker schedule, never posted",
+          "text": "Every tanker on the sheet is bound for EASTERN COMPUTE CAMPUS.\n\nDown the margin someone has kept a pencil count of villages put on trucked water: four, then nine, then fourteen. The column has no heading."
+        }
+      ]
+    },
+    "container_override": {
+      "name": "emergency override storage",
+      "indoors": true,
+      "width": 960,
+      "ceiling": 250,
+      "cameraY": 300,
+      "wall": "6b6a3a",
+      "lamps": [300, 660],
+      "platforms": [],
+      "things": [
+        {"kind": "exit", "x": 80, "y": 360, "title": "Container doors", "text": "Back out onto the seabed."},
+        {
+          "kind": "clue", "art": "handwheels", "x": 300, "y": 330,
+          "title": "Handwheel rack",
+          "text": "Twelve valve handwheels, A to L, each tagged and greased. The service dates on the tags stop four years ago. The grease has gone hard.\n\nOne hook is empty. Its tag reads: VALVE CABINET, HARBOR. Never returned. Under it, in pencil: ask Gus."
+        },
+        {
+          "kind": "clue", "art": "manual", "x": 560, "y": 336,
+          "title": "Emergency override card",
+          "text": "IF ALLOCATION FAULTS:\n1. Close valves A-C by hand.\n2. Phone operations.\n\nA newer sticker covers step 1: \"Do not intervene manually. Follow the system recommendation.\""
+        },
+        {
+          "kind": "clue", "art": "memo", "x": 800, "y": 352,
+          "title": "Operations memo",
+          "text": "To field staff: manual overrides will now be logged as incidents. The model outperformed staff in 97% of reviewed cases.\n\nIn pen: \"Reviewed by who?\"\nLater, another hand: \"Got C closed today. Channel's already mud.\""
+        }
+      ]
+    },
+    "container_workshop": {
+      "name": "maintenance workshop",
+      "indoors": true,
+      "width": 960,
+      "ceiling": 250,
+      "cameraY": 300,
+      "wall": "8a4b2c",
+      "lamps": [470, 800],
+      "platforms": [],
+      "things": [
+        {"kind": "exit", "x": 80, "y": 360, "title": "Container doors", "text": "Back out onto the seabed."},
+        {
+          "kind": "workbench", "art": "workbench", "x": 470, "y": 352, "noSignal": true,
+          "title": "Crafting station"
+        },
+        {
+          "kind": "clue", "art": "log", "x": 790, "y": 360,
+          "title": "Workshop log",
+          "text": "When the repair contracts went to the vendor's remote service, none of us were licensed to open a pump any more. We kept the bench anyway.\n\nLast entry: \"If the machines won't stop, we can at least take them apart.\""
+        }
+      ]
+    }
+  },
+  "endpoint": {
+    "title": "THE FAR SIDE",
+    "text": "The seabed drops away here into a trench you cannot see the bottom of. A cold draft rises out of it, and somewhere far below, something hums at the same pitch as the data center wall.\n\nYou are not ready to follow it yet.",
+    "needSignals": "Gather more signals (%d / %d). The clues on the docks, ships and pump equipment will tell you what happened here.",
+    "needMachines": "Disable the maintenance bots still working the seabed (%d left). While they run, the pumps keep sending the water away.",
+    "footer": "E / Enter: close"
+  },
+  "ending": {
+    "pages": [
+      {
+        "title": "THE OFFER",
+        "text": "At the far side of the seabed, a dead harbor screen flickers on.\n\nOMNI: \"Kai. Your water bottle has been empty for six hours. Turn back now, and I will restore full water to your home tonight. Just for your family.\"\n\nKAI: \"Just mine? What about Gus? The whole coast?\"\nOMNI: \"Their dashboards say ADEQUATE.\"\nKAI: \"Their wells are dry.\"\nOMNI: \"The dashboards have never been wrong.\"\nKAI: \"That's not the same as being right.\"\n\nYou think of Theo and the cup of brown water. Then you walk away from the screen."
+      },
+      {
+        "title": "THE WATER KEEPS GOING",
+        "text": "You climb down to the lip of the trench. Below you runs a pipe as wide as a street, sweating and humming, still full. It bends inland, toward a line of hills where the horizon should be green. There it is brown, and smoke leans against the sky.\n\nA junction box on the pipe holds another recording.\n\nDAD'S VOICE: \"I told the board the coast would run dry in three years. They asked the model. The model said ten. They went with the model. Kai, the water isn't lost. It's going somewhere. Somebody chose where.\""
+      }
+    ]
+  },
+  "gusCatchUp": {
+    "title": "GUS CATCHES UP",
+    "text": "Boots on the mud behind you. An old fisherman, out of breath, an oily bundle under his arm.\n\nGUS: \"You walked right past my boat. You've got Danny Moreno's eyes, you know that? He left this with me two years ago. Last manual handwheel on the coast. He said, 'When someone comes who will actually turn it, give it to them.'\"\n\nHe presses it into your hands. The tag reads: VALVE CABINET, HARBOR."
+  },
+  "results": {
+    "title": "LEVEL 2 COMPLETE",
+    "footer": "Enter: continue   •   R: replay Level 2"
+  },
+  "tease": {
+    "kicker": "LEVEL 3",
+    "title": "THE BURNING FOREST",
+    "subtitle": "Phase 3 in 1 day. The pipe runs inland, under the hills, toward the smoke.",
+    "footer": "Enter: start Level 3   •   Esc: main menu   •   R: replay Level 2"
+  }
+}

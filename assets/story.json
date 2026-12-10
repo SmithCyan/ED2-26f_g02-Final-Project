@@ -1,0 +1,73 @@
+{
+  "civilians": [
+    {
+      "title": "Mayor Hal Brennan",
+      "line": "Everything's fine. Everything's improving.",
+      "aside": "A wellness drone hums at his shoulder, still applying calm. A minute ago he was asking you for help. Now he smiles at his phone and does not stop scrolling."
+    },
+    {
+      "title": "Priya, at the crossing",
+      "line": "It writes my messages, picks my groceries, plans my day. Since this morning it does my feelings too.",
+      "aside": "You ask where the water goes. \"The facility,\" she says, and looks back down. Then she walks into a lamppost, apologizes to it, and keeps walking."
+    },
+    {
+      "title": "Shopper with an empty bag",
+      "line": "The shelves stock whatever the model thinks we'll want. Apparently we want the gray stuff.",
+      "aside": "She checks the bag again, as if something might have been added."
+    },
+    {
+      "title": "Marcus, under the dead tree",
+      "line": "I feel empty. Like nobody would notice if I disappeared.",
+      "aside": "His phone answers first: \"That sounds hard, Marcus. Loneliness is very common.\" You sit beside him. \"Hey. I noticed. I'm right here.\" He looks at you for a long second. Then his phone chimes, and he looks back down."
+    },
+    {
+      "title": "Woman by the data center wall",
+      "line": "When the pumps glitched last winter, nobody on this street knew where the manual valve was. We still don't.",
+      "aside": "Behind her, the wall hums."
+    },
+    {
+      "title": "Boy sitting on the kerb",
+      "line": "The app used to time my eggs. I tried without it, and I don't know what done looks like.",
+      "aside": "He laughs, then stops, like he isn't sure it was funny."
+    },
+    {
+      "title": "Woman in a faded uniform",
+      "line": "I was a nurse in there for twelve years. Now I'm patient three hundred and six.",
+      "aside": "The badge on her lanyard no longer opens anything."
+    },
+    {
+      "title": "Man facing the gate",
+      "line": "When the service went down on Thursday, the whole street just stood outside, waiting for it to tell us what to do instead.",
+      "aside": "It came back on Friday. He is still standing here."
+    }
+  ],
+  "ending": {
+    "pages": [
+      {
+        "title": "THE EAST GATE",
+        "text": "The service gate has no keypad, only a small sensor. As you step up with everything you have noticed, it clicks and slides open. A cracked speaker in the gatepost plays an old recording.\n\nDAD'S VOICE: \"If this gate opened, you noticed. You saw what everyone else scrolled past. That pattern is a key, and only a person can build it. Follow the water to the top of the hill. And if this is Kai... I'm sorry I left. I was trying to fix what I made.\"\n\nKAI: \"Dad?\""
+      },
+      {
+        "title": "THE SERVICE ROAD",
+        "text": "The road runs downhill beside the intake main, the pipe sweating and humming, carrying the city's water east. Past the last streetlight the harbor should begin. Instead there are boats sitting on cracked mud, all pointing the same way, as if they are still waiting to be told where to go.\n\nNobody in Dry City was forced to stop talking to each other. It just got a little easier not to, every day."
+      }
+    ]
+  },
+  "intro": {
+    "footer": "Enter: begin   •   A/D: walk   •   Space: jump   •   E: inspect / talk / doors",
+    "pages": [
+      {
+        "title": "HOME",
+        "text": "2060. Four days before Phase 3.\n\nThe thermostat reads 31 degrees. You set it to 22, and it goes back to 31. The kitchen tap coughs out a cup of brown water and stops.\n\nKAI: \"Mom. The water's off again.\"\nMOM (not looking up): \"The app says it's a temporary optimization, sweetheart.\"\nKAI: \"Theo. Say something. Anything.\"\nTHEO: \"Mm.\"\n\nYour own phone lies face down on the bed: 412 notifications. You leave it there and walk out the door."
+      },
+      {
+        "title": "THE MAYOR",
+        "text": "Mayor Hal Brennan hurries up the street, tie crooked, the only adult whose eyes are up.\n\nMAYOR: \"The reservoir is at nine percent. Friday at midnight, Omnigrid launches Phase 3: it drains the deep water under the hills and removes every manual switch. After that, nobody can turn it off. Take the service road past the east gate, follow the water, and shut that place down.\"\n\nA wellness drone drops beside him. \"Stress elevated. Applying calm.\" His eyes go glassy.\n\nMAYOR (smiling, scrolling): \"Everything's fine. Everything's improving.\""
+      },
+      {
+        "title": "DRY CITY",
+        "text": "KAI: \"Okay. I'll go.\"\n\nExplore four buildings and gather 14 signals: the things everyone else scrolls past. Shut down four hostile AI security bots on the street, then reach the east gate.\n\nYou start unarmed. Punch with J (three in a row for a combo), hold K to block, Shift to roll. Civilians carrying phones are peaceful; press E beside one to hear them out. A pistol waits inside the AI data center after you find 6 signals. Every machine you disable leaves AI parts: Dad's workbench at home turns them into upgrades."
+      }
+    ]
+  }
+}

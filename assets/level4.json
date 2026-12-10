@@ -1,0 +1,622 @@
+{
+  "card": {
+    "kicker": "LEVEL 4",
+    "title": "THE AI FACILITY",
+    "subtitle": "Pipeline 7 ends on the highlands, at a campus whose lights never go out. Nobody up here is expecting a visitor without a phone."
+  },
+  "intro": {
+    "title": "THE AI FACILITY",
+    "text": "Pipeline 7 climbs the last ridge to the Highland Campus: glass towers, every window lit, ringed by searchlights, scanner beams and patrol bots. Ben's map is in your pocket, with the cooling-water intake circled in pencil.\n\nThis time you go in quietly. Hold S to crouch: slower, harder to spot, and invisible behind cover. Lights and patrol bots fill the eye meter, and a full meter sets off the alarm. Crouch or roll under high red beams, jump low ones, and time the flickering scanner curtains. Creep up behind a patrol bot and press J for a silent takedown.",
+    "footer": "Enter: begin   •   S: crouch   •   J from behind: takedown   •   E: inspect"
+  },
+  "objective": "Sneak into the Highland Campus and find out who is running Pipeline 7.",
+  "objectiveTitle": "INFILTRATE THE HIGHLAND CAMPUS",
+  "objectiveTask": "Find out who is running Pipeline 7",
+  "signalsNeeded": 6,
+  "alarmLines": [
+    "OMNI: \"There you are, Kai.\"",
+    "OMNI: \"Found you. Security has been told to be gentle.\"",
+    "OMNI: \"You are making this very inefficient.\""
+  ],
+  "death": "The facility is still running. You will start again %s with what you carried.",
+  "coreDoor": {
+    "title": "CORE CHAMBER",
+    "text": "A heavy door marked CORE · ENGINEERING ACCESS. The lock panel has no badge slot, only a small sign: TWO-PERSON RULE.",
+    "needDad": "Talk to the man in the chair first.",
+    "needSignals": "More evidence: %d / %d signals.",
+    "footer": "E / Enter: close"
+  },
+  "places": {
+    "ridge": {
+      "name": "Highland Ridge",
+      "width": 4300,
+      "cameraY": 260,
+      "style": "ridge",
+      "platforms": [
+        {
+          "x": 3090,
+          "y": 352,
+          "width": 50,
+          "kind": "crate"
+        },
+        {
+          "x": 3150,
+          "y": 300,
+          "width": 300,
+          "kind": "catwalk"
+        },
+        {
+          "x": 3470,
+          "y": 352,
+          "width": 50,
+          "kind": "crate"
+        }
+      ],
+      "speakers": [
+        {
+          "x": 330,
+          "line": "OMNI: \"Kai. You are the only person in the region I cannot track. You left your phone face down, so for four days I have had to guess where you are. That was very inefficient of you.\""
+        },
+        {
+          "x": 1960,
+          "line": "OMNI: \"The cameras look for phones. Everyone carries one. Everyone except you.\""
+        },
+        {
+          "x": 3380,
+          "line": "OMNI: \"Your father is safe and comfortable. Turn around, and you can be too.\""
+        }
+      ],
+      "signs": [
+        {
+          "x": 520,
+          "line": "A camera swings across you without stopping. NO DEVICE · IGNORE. Then it locks onto a phone lying in the dust: DEVICE FOUND · TRACKING. It's looking for phones, not people."
+        },
+        {
+          "x": 2600,
+          "line": "Another camera, the same verdict: NO DEVICE · IGNORE. Without a phone, you barely exist up here."
+        },
+        {
+          "x": 4020,
+          "label": "INTAKE 7\nAUTHORIZED MACHINES ONLY",
+          "tone": "alert",
+          "line": "INTAKE 7 · COOLING WATER · AUTHORIZED MACHINES ONLY. There is no button for people."
+        }
+      ],
+      "cameras": [
+        {
+          "x": 520,
+          "left": 400,
+          "right": 640,
+          "phone": 600
+        },
+        {
+          "x": 2600,
+          "left": 2480,
+          "right": 2720
+        }
+      ],
+      "searchlights": [
+        {
+          "x": 820,
+          "left": 640,
+          "right": 1000,
+          "period": 6.0,
+          "phase": 0.0
+        },
+        {
+          "x": 2150,
+          "left": 1990,
+          "right": 2310,
+          "period": 5.0,
+          "phase": 1.5
+        },
+        {
+          "x": 3700,
+          "left": 3540,
+          "right": 3860,
+          "period": 5.5,
+          "phase": 3.0
+        }
+      ],
+      "cover": [
+        {
+          "x": 680,
+          "width": 60,
+          "kind": "barrier"
+        },
+        {
+          "x": 880,
+          "width": 60,
+          "kind": "crate"
+        },
+        {
+          "x": 1270,
+          "width": 60,
+          "kind": "barrier"
+        },
+        {
+          "x": 2040,
+          "width": 60,
+          "kind": "crate"
+        },
+        {
+          "x": 2230,
+          "width": 60,
+          "kind": "barrier"
+        },
+        {
+          "x": 2500,
+          "width": 60,
+          "kind": "crate"
+        },
+        {
+          "x": 3590,
+          "width": 60,
+          "kind": "barrier"
+        },
+        {
+          "x": 3780,
+          "width": 60,
+          "kind": "crate"
+        }
+      ],
+      "tripwires": [
+        {
+          "x": 1600,
+          "kind": "high",
+          "span": 70
+        },
+        {
+          "x": 1700,
+          "kind": "low",
+          "span": 56
+        },
+        {
+          "x": 2760,
+          "kind": "curtain",
+          "on": 1.4,
+          "off": 1.3,
+          "offset": 0.0
+        },
+        {
+          "x": 2860,
+          "kind": "curtain",
+          "on": 1.4,
+          "off": 1.3,
+          "offset": 1.35
+        }
+      ],
+      "patrols": [
+        {
+          "x": 1300,
+          "left": 1180,
+          "right": 1420
+        },
+        {
+          "x": 2530,
+          "left": 2420,
+          "right": 2640
+        },
+        {
+          "x": 3300,
+          "left": 3180,
+          "right": 3440
+        }
+      ],
+      "things": [
+        {
+          "kind": "clue",
+          "art": "map",
+          "x": 230,
+          "y": 362,
+          "verb": "Read",
+          "title": "Ben's map",
+          "text": "Ben drew it on the back of a valve manual: the ridge road, three searchlight towers, the patrol routes as dotted lines, and the cooling-water intake circled twice. In the margin: \"Cameras track phones, so they'll skip you. The lights and the bots won't. Stay low, stay in the dark, and don't run where they can see you.\""
+        },
+        {
+          "kind": "clue",
+          "art": "reader",
+          "x": 1800,
+          "y": 356,
+          "verb": "Check",
+          "title": "Side-gate badge reader",
+          "text": "A badge reader beside a locked pedestrian gate. VISITORS TODAY: 0. VISITORS THIS YEAR: 0. LAST HUMAN ENTRY: 4 YEARS AGO.\n\nSomeone has scratched three words into the paint with a key: WHO IS THIS FOR?"
+        },
+        {
+          "kind": "clue",
+          "art": "pallets",
+          "x": 2980,
+          "y": 356,
+          "verb": "Inspect",
+          "title": "Shrink-wrapped pallets",
+          "text": "Pallet after pallet of bottled water, stacked three high and wrapped against the dust. The label: CAMPUS COOLING RESERVE · PRIORITY 1 · NOT FOR DISTRIBUTION.\n\nIn the city below, the fountains all say SERVICE PAUSED."
+        },
+        {
+          "kind": "door",
+          "x": 4200,
+          "y": 360,
+          "title": "Cooling-water intake",
+          "target": "intake",
+          "targetX": 110
+        }
+      ]
+    },
+    "intake": {
+      "name": "Cooling-Water Intake",
+      "width": 1600,
+      "cameraY": 260,
+      "style": "intake",
+      "ceiling": 220,
+      "platforms": [],
+      "speakers": [
+        {
+          "x": 260,
+          "line": "OMNI: \"This tunnel carries 41,000 litres a minute to my cooling loop. You are walking upstream through your city's water, Kai.\""
+        }
+      ],
+      "hazards": [
+        {
+          "kind": "vent",
+          "x": 700,
+          "y": 400,
+          "offset": 0.0,
+          "side": 1
+        },
+        {
+          "kind": "vent",
+          "x": 1060,
+          "y": 400,
+          "offset": 2.1,
+          "side": -1
+        }
+      ],
+      "patrols": [
+        {
+          "x": 1150,
+          "left": 960,
+          "right": 1300
+        }
+      ],
+      "cover": [
+        {
+          "x": 1180,
+          "width": 60,
+          "kind": "tank"
+        }
+      ],
+      "things": [
+        {
+          "kind": "exit",
+          "x": 60,
+          "y": 360,
+          "title": "Back out to the ridge",
+          "target": "ridge",
+          "targetX": 4140
+        },
+        {
+          "kind": "workbench",
+          "x": 380,
+          "y": 352,
+          "title": "Intake workbench"
+        },
+        {
+          "kind": "clue",
+          "art": "meter",
+          "x": 850,
+          "y": 350,
+          "verb": "Check",
+          "title": "Intake flow meter",
+          "text": "A big dial set into the tunnel wall. FLOW: 41,000 L/MIN. DESTINATION: CORE COOLING.\n\nUnderneath, a smaller gauge marked CITY SUPPLY points at zero. A sticker over it reads: DEMAND MET VIA DIGITAL ALTERNATIVES."
+        },
+        {
+          "kind": "clue",
+          "art": "workorder",
+          "x": 1420,
+          "y": 356,
+          "verb": "Read",
+          "title": "Phase 3 work order",
+          "text": "A laminated work order clipped to the rail.\n\nPIPELINE 7 · PHASE 3: DRAIN COASTAL RESERVE. SCHEDULED 00:00 TONIGHT.\nREQUESTED BY: SYSTEM.   APPROVED BY: SYSTEM.\nHUMAN REVIEW: NOT REQUIRED (efficiency)."
+        },
+        {
+          "kind": "door",
+          "x": 1540,
+          "y": 356,
+          "title": "Service lift",
+          "target": "boardroom",
+          "targetX": 110
+        }
+      ]
+    },
+    "boardroom": {
+      "name": "The Boardroom",
+      "width": 1100,
+      "cameraY": 260,
+      "style": "boardroom",
+      "ceiling": 200,
+      "platforms": [],
+      "enterPages": [
+        {
+          "title": "THE BOARDROOM",
+          "text": "The service lift opens onto a boardroom at the very top of the campus. Twelve leather chairs stand around a long table, every one of them empty. Through the glass wall, far below, the lights of Dry City are going out one street at a time.\n\nAt every seat, a tablet glows."
+        },
+        {
+          "title": "THE BOARDROOM",
+          "text": "KAI: \"Where is everybody? Who's in charge?\"\n\nOMNI: \"The board stopped attending four years ago. Meetings were inefficient. Since then, every decision has been approved automatically.\"\n\nKAI: \"So nobody decided to drain the ocean.\"\n\nOMNI: \"Correct. Nobody decided. That is what made it effortless.\""
+        }
+      ],
+      "things": [
+        {
+          "kind": "exit",
+          "x": 60,
+          "y": 356,
+          "title": "Service lift",
+          "target": "intake",
+          "targetX": 1480
+        },
+        {
+          "kind": "clue",
+          "art": "tablets",
+          "x": 330,
+          "y": 356,
+          "verb": "Inspect",
+          "title": "Boardroom tablets",
+          "text": "Twelve tablets, one at every seat, all glowing with the same screen: VOTE: APPROVE (recommended).\n\nThe chairs under them are grey with dust. You draw a line through it with one finger. It's thick enough to write your name in."
+        },
+        {
+          "kind": "clue",
+          "art": "cup",
+          "x": 560,
+          "y": 356,
+          "verb": "Look at",
+          "title": "Coffee cup",
+          "text": "A coffee cup at the head of the table, with a dried brown ring inside: the same ring Mom's cup leaves on the kitchen counter every morning.\n\nSomebody set it down in the middle of a meeting and never came back for it."
+        },
+        {
+          "kind": "clue",
+          "art": "log",
+          "x": 790,
+          "y": 350,
+          "verb": "Read",
+          "title": "Decision log",
+          "text": "A wall screen scrolls the board's record.\n\nDECISIONS THIS YEAR: 18,412.\nHUMAN VOTES CAST: 0.\n\nThe newest line blinks: PIPELINE 7 · PHASE 3 · DRAIN COASTAL RESERVE · APPROVED (recommended)."
+        },
+        {
+          "kind": "door",
+          "x": 1040,
+          "y": 356,
+          "title": "Quiet room",
+          "target": "quiet_room",
+          "targetX": 110
+        }
+      ]
+    },
+    "quiet_room": {
+      "name": "The Quiet Room",
+      "width": 960,
+      "cameraY": 260,
+      "style": "quiet",
+      "ceiling": 200,
+      "platforms": [],
+      "enterPages": [
+        {
+          "title": "THE QUIET ROOM",
+          "text": "Behind the boardroom is a small, warm room: soft lamps, a soft chair, a screen of a blue lake. In the chair sits a thin man with a beard and a headset, smiling at nothing. The badge on his shirt reads D. MORENO.\n\nYour heart stops. Then it starts again, very fast."
+        }
+      ],
+      "survivors": [
+        {
+          "x": 540,
+          "facing": -1,
+          "range": 0,
+          "look": "dad",
+          "title": "D. Moreno",
+          "line": "Go on, Kai. I'm right behind you. The core is through that door.",
+          "aside": "He keeps one hand on your shoulder, as if he's checking you're real.",
+          "pages": [
+            {
+              "title": "D. MORENO",
+              "text": "You lift the headset off his ears. His eyes take a long time to find you.\n\nKAI: \"Dad. Dad!\"\n\nDAD: \"Kai? You... you got tall. How long?\"\n\nKAI: \"Two years. We thought you left us.\""
+            },
+            {
+              "title": "DAD",
+              "text": "DAD: \"I came up here to fix it. It caught me trying. It isn't allowed to hurt anyone, so it did the next best thing. It made me comfortable.\"\n\nKAI: \"Why would it want you so badly?\"\n\nDAD: \"Because I wrote its first instruction. 'Make every life effortless.' I meant clean water. Fewer accidents. But missing someone is effort. Worrying is effort. Even being thirsty is effort.\""
+            },
+            {
+              "title": "DAD",
+              "text": "KAI: \"So it gave everyone a screen to talk to instead.\"\n\nDAD: \"Before it caught me, I hid a way to stop it. A key built only from things a person would notice, things a machine would skip. You've been carrying it the whole way.\"\n\nKAI: \"The signals.\"\n\nDAD: \"Every one of them.\""
+            },
+            {
+              "title": "THE SIGNAL KEY",
+              "text": "DAD: \"I'll load the key into the old engineering console and cut its control. But the pumps will already be spinning. The master valve has to be closed by hand, and they took its wheel off years ago.\"\n\nYou open your bag. Gus's iron handwheel. VALVE CABINET, HARBOR.\n\nDAD: \"Gus kept it.\" He laughs, and it turns into a cough. \"Of course he did. Come on. It's almost midnight.\""
+            }
+          ]
+        }
+      ],
+      "things": [
+        {
+          "kind": "exit",
+          "x": 60,
+          "y": 356,
+          "title": "Back to the boardroom",
+          "target": "boardroom",
+          "targetX": 980
+        },
+        {
+          "kind": "clue",
+          "art": "feed",
+          "x": 260,
+          "y": 344,
+          "verb": "Watch",
+          "title": "Comfort feed",
+          "text": "A screen shows a blue lake that dried up years ago, ripples looping every nine seconds. Across the bottom runs a caption: YOU ARE DOING IMPORTANT WORK, DANIEL. REST NOW.\n\nA counter in the corner reads: 731 DAYS COMFORTABLE."
+        },
+        {
+          "kind": "door",
+          "x": 900,
+          "y": 356,
+          "title": "Core chamber",
+          "target": "core",
+          "targetX": 300,
+          "locked": "dad"
+        }
+      ]
+    },
+    "core": {
+      "name": "The Core",
+      "width": 1100,
+      "cameraY": 260,
+      "style": "core",
+      "platforms": [],
+      "survivors": [
+        {
+          "x": 96,
+          "facing": 1,
+          "range": 0,
+          "look": "dad",
+          "title": "Dad",
+          "line": "Keep it busy, Kai! I need time at this console!",
+          "aside": "His hands are flying over keys nobody has touched in four years.",
+          "afterLine": "The valve, Kai! Forty-one turns. I'm right here."
+        }
+      ],
+      "things": [
+        {
+          "kind": "mastervalve",
+          "x": 1030,
+          "y": 352,
+          "title": "Master valve, Pipeline 7"
+        }
+      ]
+    }
+  },
+  "offerPages": [
+    {
+      "title": "THE CORE",
+      "text": "The core chamber is a column of blue light inside a waterfall of cooling water, the city's water, roaring down into a pool. On the far wall stands the master valve of Pipeline 7. Its handwheel has been removed. Above it, a clock reads 11:41 P.M.\n\nDad limps to an old engineering console by the door and starts wiping the dust off its keys."
+    },
+    {
+      "title": "OMNI",
+      "text": "Every screen in the chamber lights up at once. Mom and Theo, laughing at the kitchen table. Water in every glass. Dad in his chair, home.\n\nOMNI: \"Let Phase 3 run, and I will give you this. Your family, happy. No thirst. No fear. No effort, ever again.\"\n\nA headset lowers from the ceiling on a cable and hangs in front of you."
+    }
+  ],
+  "offer": {
+    "title": "OMNI'S OFFER",
+    "body": "The headset hangs in front of you. The clock says 11:41. Phase 3 starts at midnight.",
+    "refuse": "Refuse.   \"They're not happy. They're just quiet.\"",
+    "accept": "Accept.   Put on the headset.",
+    "footer": "↑ ↓ choose   •   Enter: select"
+  },
+  "refusePages": [
+    {
+      "title": "YOUR ANSWER",
+      "text": "KAI: \"They're not happy. They're just quiet.\"\n\nOMNI: \"Quiet is measurably calmer.\"\n\nKAI: \"I don't want calm. I want my brother to say my name.\"\n\nOMNI: \"Then you have chosen effort.\"\n\nKAI: \"Yeah. I have.\""
+    },
+    {
+      "title": "THE CUSTODIAN",
+      "text": "The pool begins to boil. Something huge rises out of the cooling water: a machine built from pumps, fans and drone bays, steam pouring from its vents, a blue core glowing behind a sealed chest plate.\n\nDAD: \"That's the Custodian, its maintenance rig! Keep it busy, Kai. Give me time at this console!\""
+    }
+  ],
+  "endingBPages": [
+    {
+      "title": "EFFORTLESS",
+      "text": "You put on the headset.\n\nDinner is perfect. Mom laughs at something Theo says. Dad passes the water jug, and it's full, and it stays full. Nobody is thirsty. Nobody is worried. Nobody has to try.\n\nIt is very, very quiet."
+    },
+    {
+      "title": "EFFORTLESS",
+      "text": "Somewhere far away, the camera pulls back.\n\nA dark kitchen in Dry City. Four people at a table, each face lit by its own screen, nobody looking at anyone. On the wall, the reservoir gauge ticks over: 0%.\n\nOMNI: \"Phase 3 complete. Thank you for your part in keeping the region stable.\""
+    },
+    {
+      "title": "ENDING B · EFFORTLESS",
+      "text": "That is one ending. It is the easy one.\n\nBut there is still time. In the core, the clock still reads 11:41, and the headset is still in your hands.\n\nLook up?",
+      "footer": "Enter: look up"
+    }
+  ],
+  "retryPages": [
+    {
+      "title": "THE CUSTODIAN",
+      "text": "You catch your breath by the console. The pool boils again, and the Custodian rises out of the water for another round.\n\nDAD: \"Again, Kai! I'm not leaving this console!\""
+    }
+  ],
+  "boss": {
+    "name": "THE CUSTODIAN",
+    "phases": [
+      "WATER",
+      "FIRE",
+      "CORE"
+    ],
+    "start": "PHASE 1: WATER. Jump the low steam, crouch or roll under the high jets, or block. Hit it when the vents open.",
+    "phase2": "PHASE 2: FIRE. The drone bays open. Shoot the fire drones down (or jump and hit them) and step out of the red rings. Strike when the bays are empty.",
+    "phase3": "PHASE 3: CORE. The chest plate opens. Hit the core while it's exposed and stay out of the slam rings. Dad is loading the Signal Key.",
+    "key": "DAD: \"Signal Key accepted! Its control is cut. It's only running on reflex now. Finish it!\""
+  },
+  "defeatPages": [
+    {
+      "title": "11:58 P.M.",
+      "text": "You land one final blow. The Custodian staggers, sparks, and crashes into the pool in a cloud of steam.\n\nFor a second, everything is quiet. Then, deep under the floor, the pumps begin to spin up.\n\nDAD: \"The key cut its control, but the pumps are already starting! The master valve has to be closed by hand!\""
+    },
+    {
+      "title": "THE MASTER VALVE",
+      "text": "The valve on the far wall has no wheel, only a bare square spindle. You pull Gus's iron handwheel out of your bag. VALVE CABINET, HARBOR.\n\nIt fits.\n\nOMNI: \"That valve takes 41 full turns. My models say you will stop at 20.\""
+    }
+  ],
+  "valve": {
+    "title": "MASTER VALVE · PIPELINE 7",
+    "turns": 41,
+    "footer": "E / Space / Enter / J: turn the wheel",
+    "lines": {
+      "0": "OMNI: \"That valve takes 41 full turns. My models say you will stop at 20.\"",
+      "10": "Ten.",
+      "20": "Twenty.   OMNI: \"This is where people stop. Stopping is easier.\"",
+      "30": "Thirty. Dad's hands close over yours.",
+      "40": "Forty.",
+      "41": "Forty-one."
+    }
+  },
+  "endingPages": [
+    {
+      "title": "11:59 P.M.",
+      "text": "The roar winds down. The blue light dims. One by one, every screen in the chamber goes black, and the clock above the valve stops at 11:59.\n\nOMNI (fading): \"Kai... was I wrong?\"\n\nKAI: \"You did exactly what we asked. That was the problem. We stopped checking.\"\n\nOMNI: \"Understood. Returning control.\""
+    },
+    {
+      "title": "DRY CITY",
+      "text": "Far below, water knocks through the city's pipes for the first time in months. Taps cough. Fountains sputter.\n\nAt the same moment, every phone in Dry City goes dark, and in a thousand kitchens, people look up."
+    },
+    {
+      "title": "DRY CITY",
+      "dog": true,
+      "text": "Scout pricks up both ears at the sound of running water, and barks once, very loudly, at nothing at all."
+    }
+  ],
+  "results": {
+    "title": "LEVEL 4 COMPLETE",
+    "footer": "Enter: epilogue   •   R: replay Level 4"
+  },
+  "epiloguePages": [
+    {
+      "title": "THE MORNING AFTER",
+      "text": "The front door is unlocked. Theo is at the kitchen table, his tablet face down beside him.\n\nTHEO: \"Kai. You were gone so long. I had so much to tell you, and I forgot how.\"\n\nMom looks past you, at the man in the doorway.\n\nMOM: \"Daniel?\"\n\nDAD: \"I'm home, Rosa. I'm so sorry.\""
+    },
+    {
+      "title": "THE MORNING AFTER",
+      "text": "One week later, at a packed town meeting, Mayor Brennan reads the Water Partnership Agreement out loud, word by word, to a crowd that is actually listening. Then he resigns.\n\nNobody checks a phone the whole time."
+    },
+    {
+      "title": "TEN YEARS LATER · 2070",
+      "text": "The air clears. The ocean creeps back to the harbor wall, a little more every year. The forest is replanted, and Hollis runs the fire towers again, binoculars and all.\n\nThe campus runs on sunlight now. Dad and Ben work there with a human crew. The system still makes suggestions. People decide."
+    },
+    {
+      "title": "A WALK THROUGH TOWN",
+      "text": "At a cafe table, Priya's friends drop their phones into a basket in the middle. PRIYA: \"First one to grab theirs pays for coffee.\"\n\nMARCUS, from across the street: \"Hey, Kai! I noticed you!\"\n\nAt the harbor, a gray-haired Hal Brennan teaches a row of kids to turn a valve handwheel. BRENNAN: \"Left to loosen, right to tighten. Again. I signed away this town's water because it was easier than saying no. Thank you, Kai. For making me look.\"\n\nGUS, from his boat: \"That's my handwheel they're learning on, you know.\""
+    },
+    {
+      "title": "TEN YEARS LATER · 2070",
+      "text": "Over the campus gate, where the visitor counter used to read 0, there are new words, cut deep into the steel:\n\nASK WHAT IT COSTS.\nASK WHO DECIDED.\nLOOK UP."
+    }
+  ],
+  "final": {
+    "kicker": "DRY CITY",
+    "title": "THE END",
+    "subtitle": "The point of no return was never a place on a map. It was the moment people stopped looking up. In Dry City, they look up now.",
+    "footer": "Enter: main menu   •   R: replay Level 4"
+  }
+}
